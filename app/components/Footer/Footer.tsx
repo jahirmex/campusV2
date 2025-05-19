@@ -52,7 +52,7 @@ export const Footer = () => {
   const logos = [
     { src: "/images/LogoPLAi.png", alt: "Logo 1", width: 200, height: 80, className: "mr-8 mb-4" },
     { src: "/images/CCD.png", alt: "Logo 2", width: 200, height: 80, className: "mr-8 mb-4" },
-    { src: "/images/ICT.png", alt: "Logo 3", width: 200, height: 80, className: "mr-8 mb-4" },
+    { src: "/images/ICT.png", alt: "Logo 3", width: 400, height: 160, className: "mr-8 mb-4" },
     { src: "/images/CordDE.png", alt: "Logo 4", width: 200, height: 80, className: "mr-8 mb-4" },
     { src: "/images/GobJal.png", alt: "Logo 5", width: 64, height: 40, className: "mr-8 mb-4" }
   ];
