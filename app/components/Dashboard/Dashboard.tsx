@@ -16,6 +16,7 @@ type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'help';
 export default function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('control');
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true); // Colapsado por defecto en escritorio
 
   const handleViewChange = (view: ViewType) => {
     setCurrentView(view);
@@ -52,15 +53,37 @@ export default function Dashboard() {
         onClick={() => setSidebarOpen(false)}
       />
       
-      {/* Sidebar - versión móvil */}
-      <div className={`fixed z-30 h-full w-48 transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${
-        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-      }`}>
-        <Sidebar currentView={currentView} setCurrentView={handleViewChange} />
+      {/* Sidebar - responsive width con collapse en escritorio */}
+      <div 
+        className={`fixed z-30 h-screen transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 ${
+          // Móvil: ancho fijo y toggle show/hide
+          sidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64 lg:translate-x-0'
+        } ${
+          // Escritorio: ancho variable según collapsed state
+          sidebarCollapsed ? 'lg:w-16' : 'lg:w-80'
+        }`}
+        onMouseEnter={() => {
+          if (window.innerWidth >= 1024) {
+            setSidebarCollapsed(false);
+          }
+        }}
+        onMouseLeave={() => {
+          if (window.innerWidth >= 1024) {
+            setSidebarCollapsed(true);
+          }
+        }}
+      >
+        <Sidebar 
+          currentView={currentView} 
+          setCurrentView={handleViewChange}
+          isCollapsed={sidebarCollapsed}
+        />
       </div>
       
-      {/* Contenedor principal */}
-      <div className="flex-1 flex flex-col min-h-screen w-full">
+      {/* Contenedor principal - ajusta su ancho según el estado del sidebar */}
+      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${
+        sidebarCollapsed ? 'lg:ml-0' : 'lg:ml-0'
+      }`}>
         {/* Header con botón hamburguesa */}
         <header className="bg-white shadow px-4 py-4 sticky top-0 z-10">
           <div className="flex items-center">

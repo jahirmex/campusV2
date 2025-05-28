@@ -130,7 +130,7 @@ export default function ControlView() {
           <div className="w-full md:w-1/3 flex items-center justify-center mb-6 md:mb-0">
             <div className="relative w-64 h-64">
               <Image 
-                src="/placeholder-illustration.png"
+                src="/images/FondoInicio.png"
                 alt="Ilustración"
                 layout="fill"
                 objectFit="contain"
