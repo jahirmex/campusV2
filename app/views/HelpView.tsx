@@ -29,7 +29,6 @@ export default function HelpView() {
       {/* Header con breadcrumb */}
       <div className="bg-gray-100 p-6">
         <h1 className="text-2xl font-semibold text-gray-800">Ayuda</h1>
-        <div className="text-sm text-gray-500">Ayuda &gt; Inicio</div>
       </div>
 
       {/* Contenido principal */}

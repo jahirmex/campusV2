@@ -3,6 +3,7 @@
 import { Home, BookOpen, LayoutDashboard, Map, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
+import Logo from '../../../public/images/LogoPLAi.png';
 
 type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'help';
 
@@ -12,7 +13,6 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ currentView, setCurrentView }: SidebarProps) {
-  // Definir los elementos del sidebar
   const menuItems = [
     { id: 'campus', label: 'Campus', icon: <Home size={20} /> },
     { id: 'courses', label: 'Mis cursos', icon: <BookOpen size={20} /> },
@@ -22,20 +22,23 @@ export default function Sidebar({ currentView, setCurrentView }: SidebarProps) {
   ];
 
   return (
-    <div className="w-48 bg-gray-900 text-white flex flex-col">
+    <div className="w-full h-full bg-gray-900 text-white flex flex-col">
       {/* Logo */}
       <div className="p-4 border-b border-gray-700">
-        <Image
-          src="/public/images/LogoPLAi.png" 
-          alt="PLAi Logo"
-          width={120}
-          height={40}
-          className="mx-auto"
-        />
+        <Link href="https://plai.mx">
+          <Image
+            src={Logo}
+            alt="PLAi Logo"
+            width={120}
+            height={40}
+            className="mx-auto"
+            priority
+          />
+        </Link>
       </div>
 
       {/* Menú de navegación */}
-      <nav className="flex-1 py-4">
+      <nav className="flex-1 py-4 overflow-y-auto">
         <ul>
           {menuItems.map((item) => (
             <li key={item.id} className="mb-1">
@@ -56,4 +59,5 @@ export default function Sidebar({ currentView, setCurrentView }: SidebarProps) {
       </nav>
     </div>
   );
+
 }

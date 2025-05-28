@@ -1,65 +1,30 @@
-// 'use client';
-
-// import { useState } from 'react';
-// import Sidebar from '../Sidebar/Sidebar';
-// import ProfileView from '../../views/ProfileView';
-// import CoursesView from '../../views/CoursesView';
-// import ControlView from '../../views/ControlView';
-// import SpacesView from '../../views/SpacesView';
-// import HelpView from '../../views/HelpView';
-
-// type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'help';
-
-// export default function Dashboard() {
-//   const [currentView, setCurrentView] = useState<ViewType>('control');
-
-//   // Renderizar el contenido según la vista seleccionada
-//   const renderContent = () => {
-//     switch (currentView) {
-//       case 'campus':
-//         return <ProfileView />;
-//       case 'courses':
-//         return <CoursesView />;
-//       case 'control':
-//         return <ControlView />;
-//       case 'spaces':
-//         return <SpacesView />;
-//       case 'help':
-//         return <HelpView />;
-//       default:
-//         return <ControlView />;
-//     }
-//   };
-
-//   return (
-//     <div className="flex h-screen bg-gray-100">
-//       {/* Sidebar */}
-//       <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
-      
-//       {/* Contenido principal */}
-//       <div className="flex-1 overflow-auto">
-//         {renderContent()}
-//       </div>
-//     </div>
-//   );
-// }
-
 'use client';
 
 import { useState } from 'react';
-import Image from 'next/image';
 import Sidebar from '../Sidebar/Sidebar';
 import ProfileView from '../../views/ProfileView';
 import CoursesView from '../../views/CoursesView';
 import ControlView from '../../views/ControlView';
 import SpacesView from '../../views/SpacesView';
 import HelpView from '../../views/HelpView';
+import { Footer } from '../Footer';
+import Link from 'next/link';
+import { Menu, X } from 'lucide-react';
+
 type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'help';
 
 export default function Dashboard() {
   const [currentView, setCurrentView] = useState<ViewType>('control');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Renderizar el contenido según la vista seleccionada
+  const handleViewChange = (view: ViewType) => {
+    setCurrentView(view);
+    // Cerrar sidebar solo en móviles
+    if (window.innerWidth < 1024) {
+      setSidebarOpen(false);
+    }
+  };
+
   const renderContent = () => {
     switch (currentView) {
       case 'campus':
@@ -78,77 +43,55 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex h-screen">
-      {/* Sidebar - ahora ocupa toda la altura incluyendo header y footer */}
-      <Sidebar currentView={currentView} setCurrentView={setCurrentView} />
+    <div className="flex min-h-screen bg-gray-100">
+      {/* Overlay para móviles */}
+      <div 
+        className={`fixed inset-0 bg-black/50 z-20 transition-opacity duration-300 lg:hidden ${
+          sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={() => setSidebarOpen(false)}
+      />
       
-      {/* Contenedor de la sección derecha (incluye header, contenido y footer) */}
-      <div className="flex-1 flex flex-col">
-        {/* Header */}
-        <header className="bg-white shadow px-6 py-4">
-          <div className="flex justify-between items-center">
-            <div className="invisible">
-              {/* Espacio que ocupa el logo, pero invisible */}
-              <div className="w-32 h-8"></div>
-            </div>
-            <nav>
-              <ul className="flex space-x-8">
-                <li><a href="#" className="text-gray-600 hover:text-blue-600">Aprender</a></li>
-                <li><a href="#" className="text-gray-600 hover:text-blue-600">Conectar</a></li>
-                <li><a href="#" className="text-gray-600 hover:text-blue-600">Innovar</a></li>
+      {/* Sidebar - versión móvil */}
+      <div className={`fixed z-30 h-full w-48 transition-transform duration-300 ease-in-out lg:relative lg:translate-x-0 ${
+        sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+      }`}>
+        <Sidebar currentView={currentView} setCurrentView={handleViewChange} />
+      </div>
+      
+      {/* Contenedor principal */}
+      <div className="flex-1 flex flex-col min-h-screen w-full">
+        {/* Header con botón hamburguesa */}
+        <header className="bg-white shadow px-4 py-4 sticky top-0 z-10">
+          <div className="flex items-center">
+            <button 
+              className="lg:hidden mr-4 p-1 rounded-md text-gray-700 hover:bg-gray-100"
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              aria-label="Toggle sidebar"
+            >
+              {sidebarOpen ? (
+                <X className="h-6 w-6" />
+              ) : (
+                <Menu className="h-6 w-6" />
+              )}
+            </button>
+            <nav className="hidden lg:block">
+              <ul className="flex space-x-6">
+                <li><Link href="#" className="text-gray-600 hover:text-blue-600 font-medium">Aprender</Link></li>
+                <li><Link href="#" className="text-gray-600 hover:text-blue-600 font-medium">Conectar</Link></li>
+                <li><Link href="#" className="text-gray-600 hover:text-blue-600 font-medium">Innovar</Link></li>
               </ul>
             </nav>
           </div>
         </header>
         
-        {/* Contenido principal - ocupa el espacio entre header y footer */}
-        <div className="flex-1 overflow-auto bg-gray-100">
+        {/* Contenido principal */}
+        <main className="flex-1 overflow-auto p-4 sm:p-6">
           {renderContent()}
-        </div>
+        </main>
         
         {/* Footer */}
-        <footer className="bg-blue-900 text-white py-4">
-          <div className="px-6">
-            <div className="flex flex-wrap items-center justify-between">
-              {/* Logos del footer */}
-              <div className="flex space-x-6 mb-4 md:mb-0">
-                <Image 
-                  src="/placeholder-logo-white.png" 
-                  alt="PLAi Logo" 
-                  width={100} 
-                  height={30} 
-                />
-                <Image 
-                  src="/placeholder-logo2.png" 
-                  alt="Logo 2" 
-                  width={100} 
-                  height={30} 
-                />
-              </div>
-              
-              {/* Dirección y copyright */}
-              <div className="text-xs text-gray-300">
-                <p>C. Independencia 55, Zona Centro, 44100 Guadalajara, Jal.</p>
-                <p>Plataforma Abierta de Innovación 2019. Todos los derechos Reservados ©</p>
-              </div>
-              
-              {/* Links y redes sociales */}
-              <div className="mt-4 md:mt-0">
-                <div className="flex space-x-4 text-xs mb-2">
-                  <a href="#" className="text-gray-300 hover:text-white">Aviso de Privacidad</a>
-                  <a href="#" className="text-gray-300 hover:text-white">Noticias</a>
-                </div>
-                <div className="flex space-x-3">
-                  <a href="#" className="text-white hover:text-blue-200">FB</a>
-                  <a href="#" className="text-white hover:text-blue-200">TW</a>
-                  <a href="#" className="text-white hover:text-blue-200">IG</a>
-                  <a href="#" className="text-white hover:text-blue-200">YT</a>
-                  <a href="#" className="text-white hover:text-blue-200">LI</a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </footer>
+        <Footer />
       </div>
     </div>
   );

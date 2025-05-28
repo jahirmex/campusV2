@@ -14,8 +14,7 @@ export default function SpacesView() {
       {/* Header con breadcrumb */}
       <div className="bg-gray-100 p-6">
         <h1 className="text-2xl font-semibold text-gray-800">Espacios físicos</h1>
-        <div className="text-sm text-gray-500">Espacios físicos &gt; Inicio</div>
-      </div>
+       </div>
 
       {/* Contenido principal */}
       <div className="flex-1 p-6 bg-white m-6 rounded-lg shadow">

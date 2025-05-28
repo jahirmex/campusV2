@@ -28,7 +28,6 @@ export default function ProfileView() {
       {/* Header con breadcrumb */}
       <div className="mb-6">
         <h1 className="text-2xl font-semibold text-gray-800">Campus</h1>
-        <div className="text-sm text-gray-500">Campus &gt; Inicio</div>
       </div>
 
       {/* Contenido principal */}

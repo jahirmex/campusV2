@@ -1,4 +1,3 @@
-// app/components/CourseList/CourseItem.tsx
 interface CourseItemProps {
   course: {
     id: number
