@@ -16,6 +16,8 @@ const sampleCourses = [
   { id: 12, name: 'UI/UX Design', date: '2024-03-10', status: 'Pendiente', type: 'Presencial' }
 ];
 
+// const sampleCourses = [];
+
 function CourseItem({ course }) {
   const getStatusColor = (status) => {
     switch (status) {

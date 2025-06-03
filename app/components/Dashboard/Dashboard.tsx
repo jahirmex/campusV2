@@ -1,120 +1,248 @@
 'use client';
 
-import { useState } from 'react';
-import Sidebar from '../Sidebar/Sidebar';
-import ProfileView from '../../views/ProfileView';
-import CoursesView from '../../views/CoursesView';
-import ControlView from '../../views/ControlView';
-import SpacesView from '../../views/SpacesView';
-import HelpView from '../../views/HelpView';
-import { Footer } from '../Footer';
-import Link from 'next/link';
-import { Menu, X } from 'lucide-react';
+import { ImportIcon, Menu } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Sidebar } from '../Sidebar/Sidebar';
+import { Footer } from "../Footer/Footer";
+import CoursesView from "../../views/CoursesView";
+import CampusView from "../../views/CampusView";
+import ProfileView from "../../views/ProfileView";
 
-type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'help';
-
-export default function Dashboard() {
-  const [currentView, setCurrentView] = useState<ViewType>('control');
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true); // Colapsado por defecto en escritorio
-
-  const handleViewChange = (view: ViewType) => {
-    setCurrentView(view);
-    // Cerrar sidebar solo en móviles
-    if (window.innerWidth < 1024) {
-      setSidebarOpen(false);
-    }
-  };
-
-  const renderContent = () => {
+// Componente de contenido principal
+function MainContent({ currentView }: { currentView: ViewType }) {
+  const getContent = () => {
     switch (currentView) {
       case 'campus':
-        return <ProfileView />;
+        return (
+          <CampusView/>
+        );
       case 'courses':
-        return <CoursesView />;
+        return (
+          <CoursesView/>
+        );
       case 'control':
-        return <ControlView />;
+        return (
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Control Escolar</h1>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h3 className="text-lg font-semibold mb-4">Calificaciones</h3>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Matemáticas</span>
+                    <span className="font-semibold text-green-600">9.2</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Historia</span>
+                    <span className="font-semibold text-blue-600">8.8</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-600">Promedio General</span>
+                    <span className="font-semibold text-purple-600">9.0</span>
+                  </div>
+                </div>
+              </div>
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h3 className="text-lg font-semibold mb-4">Documentos</h3>
+                <div className="space-y-2">
+                  <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                    📄 Certificado de estudios
+                  </button>
+                  <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                    📊 Historial académico
+                  </button>
+                  <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
+                    🎓 Constancia de estudios
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
       case 'spaces':
-        return <SpacesView />;
+        return (
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Espacios Físicos</h1>
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold mb-4">Reservar Espacio</h3>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                    <h4 className="font-medium">Aula 101</h4>
+                    <p className="text-sm text-gray-600">Capacidad: 30 personas</p>
+                    <p className="text-sm text-green-600 mt-2">Disponible</p>
+                  </div>
+                  <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                    <h4 className="font-medium">Laboratorio A</h4>
+                    <p className="text-sm text-gray-600">Capacidad: 20 personas</p>
+                    <p className="text-sm text-red-600 mt-2">Ocupado</p>
+                  </div>
+                  <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+                    <h4 className="font-medium">Sala de Juntas</h4>
+                    <p className="text-sm text-gray-600">Capacidad: 12 personas</p>
+                    <p className="text-sm text-green-600 mt-2">Disponible</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      case 'profile':
+        return(
+          <ProfileView/>
+        );
       case 'help':
-        return <HelpView />;
+        return (
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Centro de Ayuda</h1>
+            <div className="space-y-6">
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h3 className="text-lg font-semibold mb-4">Preguntas Frecuentes</h3>
+                <div className="space-y-4">
+                  <details className="border-b border-gray-200 pb-4">
+                    <summary className="cursor-pointer font-medium text-gray-900 hover:text-blue-600">
+                      ¿Cómo puedo cambiar mi contraseña?
+                    </summary>
+                    <p className="mt-2 text-gray-600 text-sm">
+                      Puedes cambiar tu contraseña desde la configuración de tu perfil.
+                    </p>
+                  </details>
+                  <details className="border-b border-gray-200 pb-4">
+                    <summary className="cursor-pointer font-medium text-gray-900 hover:text-blue-600">
+                      ¿Cómo reservo un espacio físico?
+                    </summary>
+                    <p className="mt-2 text-gray-600 text-sm">
+                      Ve a la sección "Espacios Físicos" y selecciona el espacio disponible.
+                    </p>
+                  </details>
+                </div>
+              </div>
+              <div className="bg-white rounded-lg shadow-sm p-6">
+                <h3 className="text-lg font-semibold mb-4">Contacto</h3>
+                <div className="space-y-2">
+                  <p className="text-gray-600">📧 soporte@plai.edu</p>
+                  <p className="text-gray-600">📞 +52 33 1234 5678</p>
+                  <p className="text-gray-600">💬 Chat en vivo disponible</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
       default:
-        return <ControlView />;
+        return (
+          <div>
+            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Dashboard</h1>
+            <div className="bg-white rounded-lg shadow-sm p-6">
+              <p className="text-gray-600">Contenido principal del dashboard.</p>
+            </div>
+          </div>
+        );
     }
   };
 
   return (
-    <div className="flex min-h-screen bg-gray-100">
-      {/* Overlay para móviles */}
-      <div 
-        className={`fixed inset-0 bg-black/50 z-20 transition-opacity duration-300 lg:hidden ${
-          sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
-        }`}
-        onClick={() => setSidebarOpen(false)}
+    <div className="p-4 lg:p-6">
+      {getContent()}
+    </div>
+  );
+}
+
+// Hook para detectar el tamaño de pantalla
+function useIsMobile() {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkIsMobile = () => {
+      setIsMobile(window.innerWidth < 1024); // lg breakpoint
+    };
+
+    // Verificar al montar
+    checkIsMobile();
+
+    // Escuchar cambios de tamaño
+    window.addEventListener('resize', checkIsMobile);
+    
+    return () => window.removeEventListener('resize', checkIsMobile);
+  }, []);
+
+  return isMobile;
+}
+
+// Función para obtener el título de la vista
+function getViewTitle(view: ViewType): string {
+  switch (view) {
+    case 'courses':
+      return 'Mis Cursos';
+    case 'control':
+      return 'Control Escolar';
+    case 'spaces':
+      return 'Espacios Físicos';
+    case 'help':
+      return 'Ayuda';
+    case 'campus':
+    default:
+      return 'Campus';
+  }
+}
+
+// Componente principal del dashboard
+export default function DashboardLayout() {
+  const [currentView, setCurrentView] = useState<ViewType>('campus');
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const isMobile = useIsMobile();
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-gray-100">
+      {/* Sidebar Component */}
+      <Sidebar 
+        currentView={currentView} 
+        setCurrentView={setCurrentView} 
+        isCollapsed={isCollapsed}
+        isMobileOpen={isMobileOpen}
+        setIsMobileOpen={setIsMobileOpen}
+        isMobile={isMobile}
       />
       
-      {/* Sidebar - responsive width con collapse en escritorio */}
-      <div 
-        className={`fixed z-30 h-screen transition-all duration-300 ease-in-out lg:relative lg:translate-x-0 ${
-          // Móvil: ancho fijo y toggle show/hide
-          sidebarOpen ? 'translate-x-0 w-64' : '-translate-x-full w-64 lg:translate-x-0'
-        } ${
-          // Escritorio: ancho variable según collapsed state
-          sidebarCollapsed ? 'lg:w-16' : 'lg:w-80'
-        }`}
-        onMouseEnter={() => {
-          if (window.innerWidth >= 1024) {
-            setSidebarCollapsed(false);
-          }
-        }}
-        onMouseLeave={() => {
-          if (window.innerWidth >= 1024) {
-            setSidebarCollapsed(true);
-          }
-        }}
-      >
-        <Sidebar 
-          currentView={currentView} 
-          setCurrentView={handleViewChange}
-          isCollapsed={sidebarCollapsed}
-        />
-      </div>
-      
-      {/* Contenedor principal - ajusta su ancho según el estado del sidebar */}
-      <div className={`flex-1 flex flex-col min-h-screen transition-all duration-300 ${
-        sidebarCollapsed ? 'lg:ml-0' : 'lg:ml-0'
-      }`}>
-        {/* Header con botón hamburguesa */}
-        <header className="bg-white shadow px-4 py-4 sticky top-0 z-10">
-          <div className="flex items-center">
-            <button 
-              className="lg:hidden mr-4 p-1 rounded-md text-gray-700 hover:bg-gray-100"
-              onClick={() => setSidebarOpen(!sidebarOpen)}
-              aria-label="Toggle sidebar"
+      {/* Área de contenido principal */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {/* Header */}
+        <header className="bg-white shadow-sm border-b border-gray-200 flex items-center justify-between px-4 lg:px-6 py-3 relative z-30">
+          <div className="flex items-center space-x-4">
+            <button
+              onClick={() => {
+                if (isMobile) {
+                  setIsMobileOpen(!isMobileOpen);
+                } else {
+                  setIsCollapsed(!isCollapsed);
+                }
+              }}
+              className="p-2 rounded-md text-gray-500 hover:text-gray-700 hover:bg-gray-100 transition-colors"
+              aria-label={isMobile ? 'Abrir menú' : 'Colapsar sidebar'}
             >
-              {sidebarOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
+              <Menu size={20} />
             </button>
-            <nav className="hidden lg:block">
-              <ul className="flex space-x-6">
-                <li><Link href="#" className="text-gray-600 hover:text-blue-600 font-medium">Aprender</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-blue-600 font-medium">Conectar</Link></li>
-                <li><Link href="#" className="text-gray-600 hover:text-blue-600 font-medium">Innovar</Link></li>
-              </ul>
-            </nav>
+            
+            {/* Mostrar el título de la vista actual en móvil */}
+            <div className="lg:hidden">
+              <h2 className="text-lg font-semibold text-gray-900">
+                {getViewTitle(currentView)}
+              </h2>
+            </div>
+          </div>
+          
+          <div className="hidden lg:block text-sm text-gray-500">
+            Vista actual: {currentView}
           </div>
         </header>
         
         {/* Contenido principal */}
-        <main className="flex-1 overflow-auto p-4 sm:p-6">
-          {renderContent()}
+        <main className="flex-1 overflow-y-auto bg-gray-50">
+          <MainContent currentView={currentView} />
+          <Footer />
         </main>
         
-        {/* Footer */}
-        <Footer />
+        
       </div>
     </div>
   );
