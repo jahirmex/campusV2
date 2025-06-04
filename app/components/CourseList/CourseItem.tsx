@@ -2,7 +2,8 @@ interface CourseItemProps {
   course: {
     id: number
     title: string
-    date: string
+    startdate: string
+    enddate: string
     status: string
     type: string
   }
@@ -15,7 +16,7 @@ export default function CourseItem({ course }: CourseItemProps) {
         {course.title}
       </td>
       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-        {course.date}
+        {course.startdate}
       </td>
       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
         <span className="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
