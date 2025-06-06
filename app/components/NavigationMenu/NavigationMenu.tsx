@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, BookOpen, LayoutDashboard, Map, Users, HelpCircle} from 'lucide-react';
+import { Home, BookOpen, LayoutDashboard, Map, Users, BriefcaseBusiness,HelpCircle} from 'lucide-react';
  
 const NavigationMenu = () => {
   const menuItems = [
@@ -8,6 +8,7 @@ const NavigationMenu = () => {
     { icon: <LayoutDashboard className="w-5 h-5" />, label: 'Control escolar' },
     { icon: <Map className="w-5 h-5" />, label: 'Espacios físicos' },
     { icon: <Users className="w-5 h-5" />, label: 'Perfil' },
+    { icon: <BriefcaseBusiness className="w-5 h-5" />, label: 'Red de Talento' },
     { icon: <HelpCircle className="w-5 h-5" />, label: 'Ayuda' }
   ];
 

@@ -8,7 +8,7 @@ interface CourseItemProps {
     type: string
   }
 }
-
+ 
 export default function CourseItem({ course }: CourseItemProps) {
   return (
     <tr className="hover:bg-gray-50">

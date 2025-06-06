@@ -7,6 +7,7 @@ import { Footer } from "../Footer/Footer";
 import CoursesView from "../../views/CoursesView";
 import CampusView from "../../views/CampusView";
 import ProfileView from "../../views/ProfileView";
+import ControlView from '@/app/views/ControlView';
 
 // Componente de contenido principal
 function MainContent({ currentView }: { currentView: ViewType }) {
@@ -14,51 +15,15 @@ function MainContent({ currentView }: { currentView: ViewType }) {
     switch (currentView) {
       case 'campus':
         return (
-          <CampusView/>
+          <CampusView />
         );
       case 'courses':
         return (
-          <CoursesView/>
+          <CoursesView />
         );
       case 'control':
-        return (
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Control Escolar</h1>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-lg font-semibold mb-4">Calificaciones</h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Matemáticas</span>
-                    <span className="font-semibold text-green-600">9.2</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Historia</span>
-                    <span className="font-semibold text-blue-600">8.8</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Promedio General</span>
-                    <span className="font-semibold text-purple-600">9.0</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-lg font-semibold mb-4">Documentos</h3>
-                <div className="space-y-2">
-                  <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
-                    📄 Certificado de estudios
-                  </button>
-                  <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
-                    📊 Historial académico
-                  </button>
-                  <button className="w-full text-left p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors">
-                    🎓 Constancia de estudios
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        return (<ControlView />);
+
       case 'spaces':
         return (
           <div>
@@ -88,8 +53,8 @@ function MainContent({ currentView }: { currentView: ViewType }) {
           </div>
         );
       case 'profile':
-        return(
-          <ProfileView/>
+        return (
+          <ProfileView />
         );
       case 'help':
         return (
@@ -161,7 +126,7 @@ function useIsMobile() {
 
     // Escuchar cambios de tamaño
     window.addEventListener('resize', checkIsMobile);
-    
+
     return () => window.removeEventListener('resize', checkIsMobile);
   }, []);
 
@@ -195,15 +160,15 @@ export default function DashboardLayout() {
   return (
     <div className="flex h-screen overflow-hidden bg-gray-100">
       {/* Sidebar Component */}
-      <Sidebar 
-        currentView={currentView} 
-        setCurrentView={setCurrentView} 
+      <Sidebar
+        currentView={currentView}
+        setCurrentView={setCurrentView}
         isCollapsed={isCollapsed}
         isMobileOpen={isMobileOpen}
         setIsMobileOpen={setIsMobileOpen}
         isMobile={isMobile}
       />
-      
+
       {/* Área de contenido principal */}
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Header */}
@@ -222,7 +187,7 @@ export default function DashboardLayout() {
             >
               <Menu size={20} />
             </button>
-            
+
             {/* Mostrar el título de la vista actual en móvil */}
             <div className="lg:hidden">
               <h2 className="text-lg font-semibold text-gray-900">
@@ -230,19 +195,19 @@ export default function DashboardLayout() {
               </h2>
             </div>
           </div>
-          
+
           <div className="hidden lg:block text-sm text-gray-500">
             Vista actual: {currentView}
           </div>
         </header>
-        
+
         {/* Contenido principal */}
         <main className="flex-1 overflow-y-auto bg-gray-50">
           <MainContent currentView={currentView} />
           <Footer />
         </main>
-        
-        
+
+
       </div>
     </div>
   );
