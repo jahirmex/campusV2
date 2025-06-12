@@ -29,7 +29,7 @@ export function Sidebar({
     { id: 'control', label: 'Control escolar', icon: <LayoutDashboard size={20} /> },
     { id: 'spaces', label: 'Espacios físicos', icon: <Map size={20} /> },
     { id: 'profile', label: 'Perfil', icon: <Users size={20} /> },
-    { id: 'talent', label: 'Red de Talento', icon: <BriefcaseBusiness size={20} /> },
+    // { id: 'talent', label: 'Red de Talento', icon: <BriefcaseBusiness size={20} /> },
     { id: 'help', label: 'Ayuda', icon: <HelpCircle size={20} /> },
   ];
 

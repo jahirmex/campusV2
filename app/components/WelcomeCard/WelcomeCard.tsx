@@ -5,7 +5,7 @@ const WelcomeCard = () => {
     <div 
       className="text-white p-6 rounded-lg shadow-md relative overflow-hidden"
       style={{
-        background: 'linear-gradient(45deg, #BE1772, #D57E25, #A1BC3E, #186BA5, #BE1772)',
+        background: 'linear-gradient(90deg, #BE1772, #D57E25, #A1BC3E, #186BA5, #BE1772)',
         backgroundSize: '400% 400%',
         animation: 'gradientFlow 8s ease infinite'
       }}

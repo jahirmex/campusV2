@@ -8,7 +8,7 @@ const NavigationMenu = () => {
     { icon: <LayoutDashboard className="w-5 h-5" />, label: 'Control escolar' },
     { icon: <Map className="w-5 h-5" />, label: 'Espacios físicos' },
     { icon: <Users className="w-5 h-5" />, label: 'Perfil' },
-    { icon: <BriefcaseBusiness className="w-5 h-5" />, label: 'Red de Talento' },
+    // { icon: <BriefcaseBusiness className="w-5 h-5" />, label: 'Red de Talento' },
     { icon: <HelpCircle className="w-5 h-5" />, label: 'Ayuda' }
   ];
 

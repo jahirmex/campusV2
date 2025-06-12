@@ -8,6 +8,7 @@ import CoursesView from "../../views/CoursesView";
 import CampusView from "../../views/CampusView";
 import ProfileView from "../../views/ProfileView";
 import ControlView from '@/app/views/ControlView';
+import SpacesGrid from '../SpaceGrid/SpaceGrid';
 
 // Componente de contenido principal
 function MainContent({ currentView }: { currentView: ViewType }) {
@@ -26,31 +27,33 @@ function MainContent({ currentView }: { currentView: ViewType }) {
 
       case 'spaces':
         return (
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Espacios Físicos</h1>
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <div className="mb-6">
-                <h3 className="text-lg font-semibold mb-4">Reservar Espacio</h3>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
-                    <h4 className="font-medium">Aula 101</h4>
-                    <p className="text-sm text-gray-600">Capacidad: 30 personas</p>
-                    <p className="text-sm text-green-600 mt-2">Disponible</p>
-                  </div>
-                  <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
-                    <h4 className="font-medium">Laboratorio A</h4>
-                    <p className="text-sm text-gray-600">Capacidad: 20 personas</p>
-                    <p className="text-sm text-red-600 mt-2">Ocupado</p>
-                  </div>
-                  <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
-                    <h4 className="font-medium">Sala de Juntas</h4>
-                    <p className="text-sm text-gray-600">Capacidad: 12 personas</p>
-                    <p className="text-sm text-green-600 mt-2">Disponible</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <SpacesGrid />
+          // <div>
+          //   <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Espacios Físicos</h1>
+          //   <div className="bg-white rounded-lg shadow-sm p-6">
+          //     {/* <div className="mb-6">
+          //       <h3 className="text-lg font-semibold mb-4">Reservar Espacio</h3>
+          //       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          //         <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+          //           <h4 className="font-medium">Aula 101</h4>
+          //           <p className="text-sm text-gray-600">Capacidad: 30 personas</p>
+          //           <p className="text-sm text-green-600 mt-2">Disponible</p>
+          //         </div>
+          //         <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+          //           <h4 className="font-medium">Laboratorio A</h4>
+          //           <p className="text-sm text-gray-600">Capacidad: 20 personas</p>
+          //           <p className="text-sm text-red-600 mt-2">Ocupado</p>
+          //         </div>
+          //         <div className="border rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer">
+          //           <h4 className="font-medium">Sala de Juntas</h4>
+          //           <p className="text-sm text-gray-600">Capacidad: 12 personas</p>
+          //           <p className="text-sm text-green-600 mt-2">Disponible</p>
+          //         </div>
+          //       </div>
+          //     </div> */}
+          //     <SpacesGrid />
+          //   </div>
+          // </div>
         );
       case 'profile':
         return (
@@ -196,9 +199,9 @@ export default function DashboardLayout() {
             </div>
           </div>
 
-          <div className="hidden lg:block text-sm text-gray-500">
+          {/* <div className="hidden lg:block text-sm text-gray-500">
             Vista actual: {currentView}
-          </div>
+          </div> */}
         </header>
 
         {/* Contenido principal */}
@@ -206,7 +209,6 @@ export default function DashboardLayout() {
           <MainContent currentView={currentView} />
           <Footer />
         </main>
-
 
       </div>
     </div>

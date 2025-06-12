@@ -324,7 +324,7 @@ const CourseGrid = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="min-h-4/5 bg-gray-50 p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header con controles */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-8 gap-4">
