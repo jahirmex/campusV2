@@ -1,72 +1,56 @@
 import React, { useState, useEffect } from 'react';
 import { ChevronLeft, ChevronRight, Clock, Users, Star, Play } from 'lucide-react';
 
+const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL || 'https://devcontrolescolar.plai.mx';
+const API_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
+
+interface Tutor {
+  nombre_completo: string;
+}
+
+interface Titulo {
+  titulo: string;
+  fecha_inicio: string;
+  fecha_fin: string;
+}
+
+interface ImagenCurso {
+  filename_disk: string;
+}
+
+interface Curso {
+  id: number;
+  eje_tematico: string;
+  Titulo: Titulo;
+  imagen_curso: ImagenCurso | null;
+  tutores: { Tutores_id: Tutor }[];
+}
+
 const CoursesCarousel = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [courses, setCourses] = useState<Curso[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const courses = [
-    {
-      id: 1,
-      title: "ELECTROFISIOLOGÍA",
-      subtitle: "Innovación y emprendimiento",
-      category: "Electrofisiología",
-      image: "https://images.unsplash.com/photo-1559757148-5c350d0d3c56?w=400&h=250&fit=crop",
-      duration: "12 semanas",
-      students: 156,
-      rating: 4.8,
-      instructor: "Dr. María González",
-      color: "from-blue-600 to-cyan-500"
-    },
-    {
-      id: 2,
-      title: "CARDIOLOGÍA MODERNA",
-      subtitle: "Técnicas avanzadas de diagnóstico",
-      category: "Cardiología",
-      image: "https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?w=400&h=250&fit=crop",
-      duration: "10 semanas",
-      students: 89,
-      rating: 4.7,
-      instructor: "Dr. Carlos Mendoza",
-      color: "from-red-500 to-pink-500"
-    },
-    {
-      id: 3,
-      title: "NEUROLOGÍA CLÍNICA",
-      subtitle: "Diagnóstico y tratamiento",
-      category: "Neurología",
-      image: "https://images.unsplash.com/photo-1559757175-0eb30cd8c063?w=400&h=250&fit=crop",
-      duration: "14 semanas",
-      students: 203,
-      rating: 4.9,
-      instructor: "Dra. Ana López",
-      color: "from-purple-600 to-indigo-600"
-    },
-    {
-      id: 4,
-      title: "RADIOLOGÍA DIGITAL",
-      subtitle: "Interpretación de imágenes médicas",
-      category: "Radiología",
-      image: "https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=400&h=250&fit=crop",
-      duration: "8 semanas",
-      students: 124,
-      rating: 4.6,
-      instructor: "Dr. Roberto Silva",
-      color: "from-green-500 to-teal-500"
-    },
-    {
-      id: 5,
-      title: "CIRUGÍA ROBÓTICA",
-      subtitle: "Tecnología de vanguardia",
-      category: "Cirugía",
-      image: "https://images.unsplash.com/photo-1582719471383-f5d2b3fb3731?w=400&h=250&fit=crop",
-      duration: "16 semanas",
-      students: 67,
-      rating: 4.9,
-      instructor: "Dr. Luis Martínez",
-      color: "from-orange-500 to-red-500"
-    }
-  ];
+  useEffect(() => {
+    const fetchCourses = async () => {
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_URL}/items/cursos?fields=*,imagen_curso.filename_disk,Titulo.*,tutores.Tutores_id.*`, {
+          headers: {
+            'Authorization': `Bearer ${API_TOKEN}`
+          }
+        });
+        const data = await res.json();
+        setCourses(data.data || []);
+      } catch (error) {
+        setCourses([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCourses();
+  }, []);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % courses.length);
@@ -76,27 +60,38 @@ const CoursesCarousel = () => {
     setCurrentSlide((prev) => (prev - 1 + courses.length) % courses.length);
   };
 
-  const goToSlide = (index) => {
+  const goToSlide = (index: number) => {
     setCurrentSlide(index);
   };
 
   useEffect(() => {
-    if (!isAutoPlaying) return;
-    
+    if (!isAutoPlaying || courses.length === 0) return;
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
-  }, [isAutoPlaying]);
+  }, [isAutoPlaying, courses.length]);
 
   const handleMouseEnter = () => setIsAutoPlaying(false);
   const handleMouseLeave = () => setIsAutoPlaying(true);
+
+  function formatDate(dateString?: string) {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  if (loading) {
+    return <div className="p-8 text-center text-gray-500">Cargando cursos...</div>;
+  }
+
+  if (!courses.length) {
+    return <div className="p-8 text-center text-gray-500">No hay cursos disponibles.</div>;
+  }
 
   return (
     <div className="bg-white rounded-lg shadow-md p-4">
       <div className="mb-4">
         <h3 className="text-lg font-semibold text-gray-800 mb-1">Cursos disponibles</h3>
-        {/* <p className="text-sm text-gray-600">Descubre nuestra oferta académica especializada</p> */}
       </div>
-
       <div 
         className="relative overflow-hidden rounded-xl shadow-sm"
         onMouseEnter={handleMouseEnter}
@@ -107,68 +102,55 @@ const CoursesCarousel = () => {
           className="flex transition-transform duration-500 ease-in-out"
           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
         >
-          {courses.map((course, index) => (
-            <div key={course.id} className="w-full flex-shrink-0">
-              <div className="relative h-64 overflow-hidden rounded-xl">
-                {/* Imagen de fondo */}
-                <div 
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{ backgroundImage: `url(${course.image})` }}
-                />
-                
-                {/* Overlay con gradiente */}
-                <div className={`absolute inset-0 bg-gradient-to-br ${course.color} opacity-90`} />
-                
-                {/* Contenido */}
-                <div className="relative h-full flex flex-col justify-between p-4 text-white">
-                  <div>
-                    <div className="mb-2">
-                      <span className="inline-block bg-pink-700 bg-opacity-20 backdrop-blur-sm rounded-full px-2 py-1 text-xs font-medium">
-                        {course.category}
-                      </span>
+          {courses.map((course, index) => {
+            // Construir la URL de la imagen si existe filename_disk
+            const imageUrl = course.imagen_curso?.filename_disk
+              ? `${API_URL}/assets/${course.imagen_curso.filename_disk}`
+              : undefined;
+            return (
+              <div key={course.id} className="w-full flex-shrink-0">
+                <div className="relative h-64 overflow-hidden rounded-xl">
+                  {/* Imagen de fondo */}
+                  <div 
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: imageUrl ? `url(${imageUrl})` : undefined }}
+                  />
+                  {/* Overlay con gradiente */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-600 to-cyan-500 opacity-80" />
+                  {/* Contenido */}
+                  <div className="relative h-full flex flex-col justify-between p-4 text-white">
+                    <div>
+                      <div className="mb-2">
+                        <span className="inline-block bg-pink-700 bg-opacity-20 backdrop-blur-sm rounded-full px-2 py-1 text-xs font-medium">
+                          {course.eje_tematico}
+                        </span>
+                      </div>
+                      <h4 className="text-xl font-bold mb-1 leading-tight">
+                        {course.Titulo?.titulo}
+                      </h4>
+                      <p className="text-xs mb-2 opacity-90">
+                        Inicio: {formatDate(course.Titulo?.fecha_inicio)} - Fin: {formatDate(course.Titulo?.fecha_fin)}
+                      </p>
                     </div>
-                    
-                    <h4 className="text-xl font-bold mb-1 leading-tight">
-                      {course.title}
-                    </h4>
-                    
-                    <p className="text-sm mb-3 opacity-90">
-                      {course.subtitle}
-                    </p>
-                  </div>
-                  
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between text-xs">
-                      <div className="flex items-center space-x-4">
-                        <div className="flex items-center space-x-1">
-                          <Clock className="w-3 h-3" />
-                          <span>{course.duration.split(' ')[0]}</span>
-                        </div>
-                        <div className="flex items-center space-x-1">
-                          <Users className="w-3 h-3" />
-                          <span>{course.students}</span>
-                        </div>
-                        <div className="flex items-center space-x-1">
-                          <Star className="w-3 h-3 fill-current" />
-                          <span>{course.rating}</span>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center space-x-4">
+                          <div className="flex items-center space-x-1">
+                            <Users className="w-3 h-3" />
+                            <span>{course.tutores?.map(t => t.Tutores_id?.nombre_completo).join(', ')}</span>
+                          </div>
                         </div>
                       </div>
+                      <button className="w-full bg-white text-gray-800 px-4 py-2 rounded-lg text-sm font-medium hover:bg-opacity-90 transition-all duration-200">
+                        Consultar oferta
+                      </button>
                     </div>
-                    
-                    <p className="text-xs opacity-75">
-                      {course.instructor}
-                    </p>
-                    
-                    <button className="w-full bg-white text-gray-800 px-4 py-2 rounded-lg text-sm font-medium hover:bg-opacity-90 transition-all duration-200">
-                      Consultar oferta
-                    </button>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
-
         {/* Controles de navegación */}
         <button
           onClick={prevSlide}
@@ -176,7 +158,6 @@ const CoursesCarousel = () => {
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
-        
         <button
           onClick={nextSlide}
           className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-20 backdrop-blur-sm hover:bg-opacity-30 text-gray-700 p-1.5 rounded-full transition-all duration-200"
@@ -184,7 +165,6 @@ const CoursesCarousel = () => {
           <ChevronRight className="w-4 h-4" />
         </button>
       </div>
-
       {/* Indicadores de páginas */}
       <div className="flex justify-center space-x-1 mt-3">
         {courses.map((_, index) => (
@@ -199,7 +179,6 @@ const CoursesCarousel = () => {
           />
         ))}
       </div>
-
       {/* Información adicional */}
       <div className="mt-3 text-center">
         <p className="text-gray-500 text-xs">

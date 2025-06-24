@@ -1,6 +1,9 @@
 import React from 'react';
+import { useSession } from 'next-auth/react';
 
 const WelcomeCard = () => {
+  const { data: session } = useSession();
+  const userName = session?.user?.name || '';
   return (
     <div 
       className="text-white p-6 rounded-lg shadow-md relative overflow-hidden"
@@ -10,8 +13,9 @@ const WelcomeCard = () => {
         animation: 'gradientFlow 8s ease infinite'
       }}
     >
-      <h1 className="text-2xl font-bold mb-1 relative z-10">Hola</h1>
-      <p className="text-white relative z-10">Ricardo Daniel</p>
+      <h1 className="text-2xl font-bold mb-1 relative z-10">Bienvenid@</h1>
+      {/* nombre */}
+      <p className="text-white relative z-10">{userName}</p>
 
       {/* Definición de la animación directamente en el componente */}
       <style jsx global>{`

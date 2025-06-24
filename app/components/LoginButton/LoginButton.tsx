@@ -7,12 +7,14 @@ import { ChevronDown, User, ExternalLink, LogOut } from 'lucide-react';
 
 interface LoginButtonProps {
   isMobile?: boolean;
+  logoutOnly?: boolean; // Nuevo prop para mostrar solo el botón de logout
+  isCollapsed?: boolean; // Nuevo prop para saber si el sidebar está colapsado
 }
 
 /**
  * Componente de botón de inicio/cierre de sesión con menú de usuario
  */
-const LoginButton: React.FC<LoginButtonProps> = ({ isMobile = false }) => {
+const LoginButton: React.FC<LoginButtonProps> = ({ isMobile = false, logoutOnly = false, isCollapsed = false }) => {
   const { data: session } = useSession();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -41,6 +43,32 @@ const LoginButton: React.FC<LoginButtonProps> = ({ isMobile = false }) => {
       document.removeEventListener('mousedown', handleClickOutside);
     };
   }, []);
+
+  // --- NUEVO: Solo botón de logout para sidebar ---
+  if (session && logoutOnly) {
+    if (isCollapsed) {
+      // Solo icono con tooltip
+      return (
+        <button
+          onClick={handleLogout}
+          className="flex items-center w-full bg-red-500 text-white px-0 py-2 rounded hover:bg-red-600 justify-center relative"
+          title="Cerrar sesión"
+        >
+          <LogOut size={22} />
+        </button>
+      );
+    }
+    // Botón normal con texto
+    return (
+      <button
+        onClick={handleLogout}
+        className="flex items-center w-full bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 justify-center"
+      >
+        <LogOut size={16} className="mr-2" />
+        Cerrar sesión
+      </button>
+    );
+  }
 
   // Renderizado para móvil cuando hay sesión
   if (session && isMobile) {

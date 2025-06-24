@@ -1,23 +1,41 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { useSession } from 'next-auth/react';
 
-// Datos de ejemplo para los cursos actualizados
-const sampleCourses = [
-  { id: 1, name: 'Introducción a React', startDate: '2024-01-15', endDate: '2024-01-25', status: 'Completado' },
-  { id: 2, name: 'JavaScript Avanzado', startDate: '2024-01-20', endDate: '2024-02-01', status: 'En progreso' },
-  { id: 3, name: 'CSS Flexbox y Grid', startDate: '2024-01-25', endDate: '2024-02-05', status: 'Pendiente' },
-  { id: 4, name: 'Node.js Básico', startDate: '2024-02-01', endDate: '2024-02-10', status: 'Completado' },
-  { id: 5, name: 'Bases de Datos SQL', startDate: '2024-02-05', endDate: '2024-02-18', status: 'En progreso' },
-  { id: 6, name: 'Python para Web', startDate: '2024-02-10', endDate: '2024-02-22', status: 'Pendiente' },
-  { id: 7, name: 'Docker y Contenedores', startDate: '2024-02-15', endDate: '2024-02-25', status: 'Completado' },
-  { id: 8, name: 'Desarrollo Mobile', startDate: '2024-02-20', endDate: '2024-03-05', status: 'En progreso' },
-  { id: 9, name: 'Machine Learning', startDate: '2024-02-25', endDate: '2024-03-08', status: 'Pendiente' },
-  { id: 10, name: 'Cyberseguridad', startDate: '2024-03-01', endDate: '2024-03-12', status: 'Completado' },
-  { id: 11, name: 'DevOps Fundamentals', startDate: '2024-03-05', endDate: '2024-03-18', status: 'En progreso' },
-  { id: 12, name: 'UI/UX Design', startDate: '2024-03-10', endDate: '2024-03-22', status: 'Pendiente' }
-];
+const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL || 'https://devcontrolescolar.plai.mx';
+const API_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
 
-function CourseItem({ course, onViewMore }) {
-  const getStatusColor = (status) => {
+// Tipos para los datos de la API
+interface Titulo {
+  titulo: string;
+  fecha_inicio: string;
+  fecha_fin: string;
+  id_moodle: string;
+}
+
+interface CursoId {
+  Titulo: Titulo;
+}
+
+interface Inscripcion {
+  id: number;
+  curso_id: CursoId;
+  // Puedes agregar más campos si los necesitas
+}
+
+interface CourseItemProps {
+  course: {
+    name: string;
+    startDate: string;
+    endDate: string;
+    idMoodle: string;
+    id: number;
+  };
+  onViewMore: (id: number) => void;
+}
+
+function CourseItem({ course, onViewMore }: CourseItemProps) {
+  // Si quieres usar status, puedes obtenerlo de la API y agregarlo al tipo
+  const getStatusColor = (status: string) => {
     switch (status) {
       case 'Completado':
         return 'bg-green-100 text-green-800';
@@ -38,15 +56,13 @@ function CourseItem({ course, onViewMore }) {
           <div className="text-sm font-medium text-gray-900">{course.name}</div>
         </td>
         <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-          {new Date(course.startDate).toLocaleDateString('es-MX')}
+          {course.startDate ? new Date(course.startDate).toLocaleDateString('es-MX') : ''}
         </td>
         <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-          {new Date(course.endDate).toLocaleDateString('es-MX')}
+          {course.endDate ? new Date(course.endDate).toLocaleDateString('es-MX') : ''}
         </td>
-        <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
-          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(course.status)}`}>
-            {course.status}
-          </span>
+        <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+          {course.idMoodle}
         </td>
         <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
           <button
@@ -60,17 +76,19 @@ function CourseItem({ course, onViewMore }) {
 
       {/* Vista móvil - cards */}
       <tr className="md:hidden">
-        <td colSpan="5" className="p-0">
+        <td colSpan={5} className="p-0">
           <div className="p-4 border-b border-gray-200 hover:bg-gray-50">
             <div className="space-y-2">
               <div className="font-medium text-gray-900">{course.name}</div>
               <div className="text-sm text-gray-500 space-y-1">
-                <div>Inicio: {new Date(course.startDate).toLocaleDateString('es-MX')}</div>
-                <div>Fin: {new Date(course.endDate).toLocaleDateString('es-MX')}</div>
+                <div>Inicio: {course.startDate ? new Date(course.startDate).toLocaleDateString('es-MX') : ''}</div>
+                <div>Fin: {course.endDate ? new Date(course.endDate).toLocaleDateString('es-MX') : ''}</div>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
-                <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(course.status)}`}>
-                  {course.status}
+                {/* Si tienes status, puedes mostrarlo aquí */}
+                {/* <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(course.status)}`}>{course.status}</span> */}
+                <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
+                  ID Moodle: {course.idMoodle}
                 </span>
                 <button
                   onClick={() => onViewMore(course.id)}
@@ -88,42 +106,66 @@ function CourseItem({ course, onViewMore }) {
 }
 
 export default function CourseList() {
-  const [currentPage, setCurrentPage] = useState(1);
-  const [searchTerm, setSearchTerm] = useState('');
-  const itemsPerPage = 5; // Fijo en 5 elementos por página
-  
+  const { data: session } = useSession();
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [searchTerm, setSearchTerm] = useState<string>('');
+  const [courses, setCourses] = useState<Inscripcion[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const itemsPerPage = 5;
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      if (!session?.user?.email) return;
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_URL}/items/Inscripciones?fields=*,curso_id.Titulo.*,curso_id.Titulo.id_moodle.*&filter[usuario_id][usuario][_eq]=${session.user.email}`,
+          {
+            headers: { 'Authorization': `Bearer ${API_TOKEN}` }
+          }
+        );
+        const data = await res.json();
+        setCourses(data.data || []);
+      } catch (error) {
+        setCourses([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCourses();
+  }, [session]);
+
   // Filtrar cursos basado en el término de búsqueda
   const filteredCourses = useMemo(() => {
-    return sampleCourses.filter(course =>
-      course.name.toLowerCase().includes(searchTerm.toLowerCase())
+    return courses.filter(item =>
+      item.curso_id?.Titulo?.titulo?.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [searchTerm]);
+  }, [courses, searchTerm]);
 
   // Cálculos de paginación
   const totalPages = Math.ceil(filteredCourses.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const endIndex = startIndex + itemsPerPage;
-  
+
   // Cursos a mostrar en la página actual
   const currentCourses = useMemo(() => {
     return filteredCourses.slice(startIndex, endIndex);
   }, [filteredCourses, startIndex, endIndex]);
 
   // Resetear página cuando se busca
-  const handleSearch = (value) => {
+  const handleSearch = (value: string) => {
     setSearchTerm(value);
     setCurrentPage(1);
   };
 
   // Función para cambiar de página
-  const goToPage = (page) => {
+  const goToPage = (page: number) => {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
     }
   };
 
   // Función para manejar "Ver más"
-  const handleViewMore = (courseId) => {
+  const handleViewMore = (courseId: number) => {
     // Aquí puedes implementar la navegación a la página del curso
     // Por ejemplo, usando Next.js router:
     // router.push(`/cursos/${courseId}`);
@@ -133,9 +175,8 @@ export default function CourseList() {
 
   // Generar números de página a mostrar
   const getPageNumbers = () => {
-    const pages = [];
+    const pages: (number | string)[] = [];
     const maxVisible = 3;
-    
     if (totalPages <= maxVisible) {
       for (let i = 1; i <= totalPages; i++) {
         pages.push(i);
@@ -163,7 +204,6 @@ export default function CourseList() {
         pages.push(totalPages);
       }
     }
-    
     return pages;
   };
 
@@ -194,14 +234,15 @@ export default function CourseList() {
       </div>
 
       {/* Mensaje si no hay resultados */}
-      {filteredCourses.length === 0 && (
+      {loading ? (
+        <div className="px-4 sm:px-6 py-8 text-center">
+          <p className="text-gray-500">Cargando cursos...</p>
+        </div>
+      ) : filteredCourses.length === 0 ? (
         <div className="px-4 sm:px-6 py-8 text-center">
           <p className="text-gray-500">No se encontraron cursos que coincidan con la búsqueda.</p>
         </div>
-      )}
-
-      {/* Tabla responsiva */}
-      {filteredCourses.length > 0 && (
+      ) : (
         <div className="overflow-x-auto">
           <table className="w-full">
             {/* Header solo visible en desktop */}
@@ -217,18 +258,24 @@ export default function CourseList() {
                   Finaliza
                 </th>
                 <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  Estatus
+                  ID Moodle
                 </th>
                 <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  
+                  {/* Acciones */}
                 </th>
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200 md:divide-y-0">
-              {currentCourses.map((course) => (
+              {currentCourses.map((item) => (
                 <CourseItem 
-                  key={course.id} 
-                  course={course} 
+                  key={item.id} 
+                  course={{
+                    name: item.curso_id?.Titulo?.titulo || '',
+                    startDate: item.curso_id?.Titulo?.fecha_inicio || '',
+                    endDate: item.curso_id?.Titulo?.fecha_fin || '',
+                    idMoodle: item.curso_id?.Titulo?.id_moodle || '',
+                    id: item.id
+                  }} 
                   onViewMore={handleViewMore}
                 />
               ))}
@@ -272,7 +319,7 @@ export default function CourseList() {
             {getPageNumbers().map((page, index) => (
               <button
                 key={index}
-                onClick={() => page !== '...' && goToPage(page)}
+                onClick={() => page !== '...' && goToPage(page as number)}
                 disabled={page === '...'}
                 className={`px-2 sm:px-3 py-2 text-sm font-medium rounded-md border transition-colors ${
                   page === currentPage
