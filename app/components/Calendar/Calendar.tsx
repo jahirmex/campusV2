@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useState, useMemo } from 'react';
+import { useSession } from 'next-auth/react';
 import { ChevronLeft, ChevronRight, Calendar, Clock, MapPin, Grid3X3, Rows3 } from 'lucide-react';
 
 // Tipos de datos
@@ -364,69 +365,79 @@ const HybridCalendar: React.FC<CalendarProps> = ({
 
 // Datos de ejemplo para demostración
 const ExampleCalendar = () => {
-  const sampleCourses: Course[] = [
-    { id: '1', name: 'Matemáticas', color: '#3B82F6' },
-    { id: '2', name: 'Historia', color: '#EF4444' },
-    { id: '3', name: 'Ciencias', color: '#10B981' },
-    { id: '4', name: 'Literatura', color: '#F59E0B' },
-  ];
+  const { data: session } = useSession();
+  const [activities, setActivities] = useState<Activity[]>([]);
+  const [courses, setCourses] = useState<Course[]>([]);
+  const [loading, setLoading] = useState(true);
 
-  const sampleActivities: Activity[] = [
-    {
-      id: '1',
-      title: 'Clase de Álgebra',
-      courseId: '1',
-      courseName: 'Matemáticas',
-      date: new Date(),
-      startTime: '09:00',
-      endTime: '10:30',
-      location: 'Aula 101',
-      type: 'class'
-    },
-    {
-      id: '2',
-      title: 'Entrega de Ensayo',
-      courseId: '2',
-      courseName: 'Historia',
-      date: new Date(Date.now() + 86400000), // Mañana
-      startTime: '14:00',
-      endTime: '14:30',
-      type: 'assignment'
-    },
-    {
-      id: '3',
-      title: 'Examen Final',
-      courseId: '3',
-      courseName: 'Ciencias',
-      date: new Date(Date.now() + 2 * 86400000), // Pasado mañana
-      startTime: '10:00',
-      endTime: '12:00',
-      location: 'Laboratorio A',
-      type: 'exam'
-    },
-    {
-      id: '4',
-      title: 'Presentación Grupal',
-      courseId: '4',
-      courseName: 'Literatura',
-      date: new Date(Date.now() + 3 * 86400000),
-      startTime: '15:00',
-      endTime: '16:00',
-      location: 'Aula 205',
-      type: 'project'
-    }
-  ];
+  useEffect(() => {
+    const fetchCalendarData = async () => {
+      if (!session?.user?.email) return;
+      setLoading(true);
+      try {
+        const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL;
+        const MOODLE_URL = process.env.NEXT_PUBLIC_MOODLE_URL;
+        const MOODLE_TOKEN = '58b7fbc4aa2818b5890bce156d666c51';
 
-  const handleActivityClick = (activity: Activity) => {
-    alert(`Actividad: ${activity.title}\nCurso: ${activity.courseName}\nHora: ${activity.startTime} - ${activity.endTime}`);
-  };
+        // 1. Obtener los ids de los cursos (id_moodle) del usuario
+        const directusRes = await fetch(`${API_URL}/items/Inscripciones?fields=curso_id.Titulo.id_moodle,curso_id.Titulo.titulo&filter[usuario_id][usuario][_eq]=${session.user.email}`);
+        const directusData = await directusRes.json();
+        const idMoodleArr = (directusData.data || [])
+          .map((item: any) => item.curso_id?.Titulo?.id_moodle)
+          .filter((id: any) => !!id);
+        const courseNames = (directusData.data || [])
+          .map((item: any) => ({ id: item.curso_id?.Titulo?.id_moodle, name: item.curso_id?.Titulo?.titulo }));
+        // 2. Consultar Moodle para obtener eventos de todos los cursos
+        let allEvents: any[] = [];
+        for (const id of idMoodleArr) {
+          const moodleRes = await fetch(`${MOODLE_URL}/webservice/rest/server.php?wstoken=${MOODLE_TOKEN}&wsfunction=core_calendar_get_calendar_monthly_view&moodlewsrestformat=json&courseid=${id}&year=${new Date().getFullYear()}&month=${new Date().getMonth() + 1}`);
+          const moodleData = await moodleRes.json();
+          if (moodleData.events && Array.isArray(moodleData.events)) {
+            allEvents = allEvents.concat(moodleData.events.map((ev: any) => ({ ...ev, courseid: id })));
+          }
+        }
+        // 3. Mapear los eventos a la estructura de Activity
+        const colorPalette = ['#3B82F6', '#EF4444', '#10B981', '#F59E0B', '#6366F1', '#EC4899', '#F43F5E'];
+        const courseColorMap: Record<string, string> = {};
+        courseNames.forEach((c: { id: string; name: string }, idx: number) => {
+          if (c.id) courseColorMap[c.id] = colorPalette[idx % colorPalette.length];
+        });
+        setCourses(courseNames.filter((c: { id: string }) => c.id).map((c: { id: string; name: string }, idx: number) => ({ id: c.id, name: c.name, color: courseColorMap[c.id] })));
+        setActivities(
+          allEvents.map((ev, idx) => {
+            const start = new Date(ev.timestart * 1000);
+            const end = new Date((ev.timestart + (ev.timeduration || 3600)) * 1000);
+            return {
+              id: ev.id?.toString() || idx.toString(),
+              title: ev.name,
+              courseId: ev.courseid?.toString() || '',
+              courseName: courseNames.find((c: { id: string }) => c.id?.toString() === ev.courseid?.toString())?.name || '',
+              date: start,
+              startTime: start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              endTime: end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+              location: ev.location || '',
+              type: ev.eventtype || 'event',
+              color: courseColorMap[ev.courseid?.toString()] || '#3B82F6',
+            };
+          })
+        );
+      } catch (e) {
+        setActivities([]);
+        setCourses([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCalendarData();
+  }, [session]);
+
+  if (loading) return <div className="p-8 text-center text-gray-500">Cargando calendario...</div>;
 
   return (
     <div className="">
       <HybridCalendar
-        activities={sampleActivities}
-        courses={sampleCourses}
-        onActivityClick={handleActivityClick}
+        activities={activities}
+        courses={courses}
         className="w-full"
       />
     </div>

@@ -96,64 +96,59 @@ export const Footer = () => {
   ];
 
   return (
-    <footer className="bg-blue-900 text-white py-8 md:py-12">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="bg-blue-900 text-white py-4 md:py-8">
+      <div className="container mx-auto px-2 sm:px-4 lg:px-8">
         {/* Sección de logos - Completamente responsivo */}
-        <div className="mb-8 md:mb-12">
-          {/* En móvil: grid de 2 columnas, en tablet: 3 columnas, en desktop: flex horizontal */}
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:flex lg:flex-wrap lg:justify-center lg:items-center lg:gap-6 xl:gap-8">
+        <div className="mb-4 md:mb-8">
+          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:flex lg:flex-wrap lg:justify-center lg:items-center lg:gap-6 xl:gap-8">
             {logos.map((logo, index) => (
               <div key={index} className="flex justify-center items-center">
                 <div className="relative">
                   <Image
                     src={logo.src}
                     alt={logo.alt}
-                    width={logo.width}
-                    height={logo.height}
+                    width={logo.mobileWidth}
+                    height={logo.mobileHeight}
                     className="object-contain w-auto h-8 sm:h-10 md:h-12 lg:h-14 xl:h-16 max-w-full"
                     style={{
-                      maxWidth: '120px',
+                      maxWidth: '80px',
                       height: 'auto'
                     }}
-                    priority={index < 3} // Cargar los primeros 3 logos con prioridad
+                    priority={index < 3}
                   />
                 </div>
               </div>
             ))}
           </div>
         </div>
-        
         {/* Contenido principal del footer */}
-        <div className="space-y-6 md:space-y-8">
+        <div className="space-y-3 md:space-y-6">
           {/* Información de contacto */}
           <div className="text-center">
-            <p className="text-sm sm:text-base mb-2 px-4">
+            <p className="text-xs sm:text-sm mb-1 px-2">
               C. Independencia 55, Zona Centro, 44100 Guadalajara, Jal.
             </p>
-            <p className="text-xs sm:text-sm text-gray-300 px-4">
+            <p className="text-xs text-gray-300 px-2">
               Plataforma Abierta de Innovación 2019. Todos los derechos Reservados ©
             </p>
           </div>
-          
           {/* Enlaces legales */}
-          <div className="flex flex-col sm:flex-row justify-center items-center space-y-2 sm:space-y-0 sm:space-x-6 md:space-x-8">
+          <div className="flex flex-col sm:flex-row justify-center items-center space-y-1 sm:space-y-0 sm:space-x-4 md:space-x-8">
             <Link 
               href="https://plai.mx/aviso-de-privacidad" 
-              className="text-sm text-gray-300 hover:text-white transition-colors duration-200 hover:underline"
+              className="text-xs sm:text-sm text-gray-300 hover:text-white transition-colors duration-200 hover:underline"
             >
               Aviso de Privacidad
             </Link>
-           
           </div>
-          
           {/* Redes sociales */}
-          <div className="flex justify-center items-center space-x-4 md:space-x-6">
+          <div className="flex justify-center items-center space-x-2 md:space-x-4">
             {socialIcons.map((social, index) => (
               <Link 
                 key={index}
                 href={social.href}
                 aria-label={`Visitar ${social.name}`}
-                className="text-white hover:text-blue-300 transition-all duration-200 transform hover:scale-110 p-2 rounded-full hover:bg-blue-800"
+                className="text-white hover:text-blue-300 transition-all duration-200 transform hover:scale-110 p-1 md:p-2 rounded-full hover:bg-blue-800"
               >
                 {social.icon}
               </Link>

@@ -64,13 +64,14 @@ export function Sidebar({
             <Link href="https://plai.mx" className="flex-shrink-0">
               <Image
                 src={Logo}
-                alt=""
-                width={32}
-                height={32}
-                className="w-10 h-10"
+                alt="Logo PLAi"
+                width={120}
+                height={48}
+                className="w-28 h-12 object-contain"
+                priority
+                sizes="120px"
               />
             </Link>
-
             <button
               onClick={() => setIsMobileOpen && setIsMobileOpen(false)}
               className="p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-800 transition-colors"
@@ -124,21 +125,22 @@ export function Sidebar({
             <Image
               src={LogoMin}
               alt="Logo Mini"
-              width={32}
-              height={32}
-              className="w-8 h-8"
+              width={48}
+              height={48}
+              className="w-12 h-12 object-contain"
+              priority
+              sizes="48px"
             />
-
           ) : (
             <Image
               src={Logo}
               alt="PLAi Logo"
-              width={140}
-              height={45}
-              className="mx-auto transition-all duration-300 w-35 h-11"
+              width={200}
+              height={64}
+              className="mx-auto transition-all duration-300 w-48 h-16 object-contain"
               priority
+              sizes="200px"
             />
-
           )}
         </Link>
       </div>

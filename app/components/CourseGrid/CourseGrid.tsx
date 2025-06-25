@@ -1,17 +1,40 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useSession } from 'next-auth/react';
 import { Play, Book, Users, Globe, Cpu, Briefcase, Video, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
 
+// Tipos para los datos de la API (igual que en CourseList)
+interface Titulo {
+  titulo: string;
+  fecha_inicio: string;
+  fecha_fin: string;
+  id_moodle: string;
+}
+
+interface CursoId {
+  Titulo: Titulo;
+}
+
+interface Inscripcion {
+  id: number;
+  curso_id: CursoId;
+}
+
+const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL || 'https://devcontrolescolar.plai.mx';
+const API_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
+const MOODLE_URL = process.env.NEXT_PUBLIC_MOODLE_URL || '';
+
 // Componente individual de tarjeta de curso
-const CourseCard = ({ course }) => {
-  const getProgressColor = (progress) => {
+const CourseCard = ({ course }: { course: any }) => {
+  const getProgressColor = (progress: number | null) => {
     if (progress === 0) return 'bg-gray-200';
-    if (progress < 50) return 'bg-yellow-400';
-    if (progress < 100) return 'bg-blue-400';
-    return 'bg-green-400';
+    if (progress && progress < 50) return 'bg-yellow-400';
+    if (progress && progress < 100) return 'bg-blue-400';
+    if (progress === 100) return 'bg-green-400';
+    return 'bg-gray-200';
   };
 
-  const getBackgroundGradient = (theme) => {
-    const gradients = {
+  const getBackgroundGradient = (theme: string) => {
+    const gradients: Record<string, string> = {
       purple: 'bg-gradient-to-br from-purple-600 to-pink-600',
       blue: 'bg-gradient-to-br from-blue-800 to-blue-900',
       dark: 'bg-gradient-to-br from-gray-800 to-gray-900',
@@ -19,27 +42,30 @@ const CourseCard = ({ course }) => {
       lightBlue: 'bg-gradient-to-br from-blue-400 to-blue-500',
       orange: 'bg-gradient-to-br from-orange-500 to-orange-600',
       teal: 'bg-gradient-to-br from-teal-500 to-teal-600',
-      cyan: 'bg-gradient-to-br from-cyan-400 to-cyan-500'
+      cyan: 'bg-gradient-to-br from-cyan-400 to-cyan-500',
+      pink: 'bg-gradient-to-br from-pink-500 to-pink-600',
     };
     return gradients[theme] || 'bg-gradient-to-br from-gray-600 to-gray-700';
   };
+
+  // Icono por defecto
+  const icon = course.icon || <Book className="w-12 h-12" />;
 
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
       {/* Imagen del curso */}
       <div className={`h-40 ${getBackgroundGradient(course.theme)} flex items-center justify-center relative`}>
         <div className="text-white">
-          {course.icon}
+          {icon}
         </div>
         {course.imageUrl && (
           <img 
             src={course.imageUrl} 
             alt={course.title}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover absolute top-0 left-0 opacity-60"
           />
         )}
       </div>
-      
       {/* Contenido de la tarjeta */}
       <div className="p-4">
         <div className="mb-3">
@@ -50,13 +76,12 @@ const CourseCard = ({ course }) => {
             {course.title}
           </h3>
         </div>
-        
         {/* Barra de progreso */}
         <div className="mb-4">
           <div className="flex justify-between items-center mb-1">
             <span className="text-xs text-gray-500">Progreso</span>
             <span className="text-xs text-gray-600 font-medium">
-              {course.progress === null ? 'null%' : `${course.progress}%`}
+              {course.progress === null ? '0%' : `${course.progress}%`}
             </span>
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
@@ -66,7 +91,6 @@ const CourseCard = ({ course }) => {
             ></div>
           </div>
         </div>
-        
         {/* Botón continuar */}
         <button className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded transition-colors duration-200">
           Continuar
@@ -76,8 +100,16 @@ const CourseCard = ({ course }) => {
   );
 };
 
+interface PaginationProps {
+  currentPage: number;
+  totalPages: number;
+  onPageChange: (page: number) => void;
+  itemsPerPage: number;
+  totalItems: number;
+}
+
 // Componente de paginación
-const Pagination = ({ currentPage, totalPages, onPageChange, itemsPerPage, totalItems }) => {
+const Pagination: React.FC<PaginationProps> = ({ currentPage, totalPages, onPageChange, itemsPerPage, totalItems }) => {
   const getVisiblePages = () => {
     const delta = 2;
     const range = [];
@@ -140,7 +172,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange, itemsPerPage, total
                 <span className="px-3 py-2 text-sm text-gray-400">...</span>
               ) : (
                 <button
-                  onClick={() => onPageChange(page)}
+                  onClick={() => onPageChange(Number(page))}
                   className={`px-3 py-2 text-sm font-medium rounded-md ${
                     currentPage === page
                       ? 'bg-blue-600 text-white'
@@ -174,137 +206,47 @@ const Pagination = ({ currentPage, totalPages, onPageChange, itemsPerPage, total
 
 // Componente principal del grid de cursos
 const CourseGrid = () => {
+  const { data: session } = useSession();
   const [currentPage, setCurrentPage] = useState(1);
-  const [itemsPerPage, setItemsPerPage] = useState(8); // 8 cursos por página (2x4 en desktop)
-  const courses = [
-    {
-      id: 1,
-      title: "Marketing digital: lo esencial 2501",
-      progress: 0,
-      theme: "purple",
-      icon: <Settings className="w-12 h-12" />
-    },
-    {
-      id: 2,
-      title: "Electrofisiología 2501",
-      progress: 0,
-      theme: "blue",
-      icon: <Users className="w-12 h-12" />
-    },
-    {
-      id: 3,
-      title: "Gestión de la tecnología e innovación 2401",
-      progress: 0,
-      theme: "dark",
-      icon: <Cpu className="w-12 h-12" />
-    },
-    {
-      id: 4,
-      title: "Sostenibilidad y responsabilidad social 2501",
-      progress: 0,
-      theme: "green",
-      icon: <Globe className="w-12 h-12" />
-    },
-    {
-      id: 5,
-      title: "Global Biomedical English 2501",
-      progress: 0,
-      theme: "lightBlue",
-      icon: <Book className="w-12 h-12" />
-    },
-    {
-      id: 6,
-      title: "Robótica: entra a la era de la automatización 2502",
-      progress: 0,
-      theme: "orange",
-      icon: <Settings className="w-12 h-12" />
-    },
-    {
-      id: 7,
-      title: "FreeCAD en ingeniería biomédica 2501",
-      progress: 0,
-      theme: "teal",
-      icon: <Cpu className="w-12 h-12" />
-    },
-    {
-      id: 8,
-      title: "Fundamentos de animación 3D 2501",
-      progress: 0,
-      theme: "cyan",
-      icon: <Video className="w-12 h-12" />
-    },
-    {
-      id: 9,
-      title: "El viaje del freelancer 2501",
-      progress: null,
-      theme: "orange",
-      icon: <Briefcase className="w-12 h-12" />
-    },
-    {
-      id: 10,
-      title: "3 Habilidades para el trabajo de hoy 2501",
-      progress: null,
-      theme: "orange",
-      icon: <Briefcase className="w-12 h-12" />
-    },
-    // Cursos adicionales para demonstrar la paginación
-    {
-      id: 11,
-      title: "Desarrollo Web Frontend 2501",
-      progress: 25,
-      theme: "purple",
-      icon: <Settings className="w-12 h-12" />
-    },
-    {
-      id: 12,
-      title: "Inteligencia Artificial Básica 2501",
-      progress: 50,
-      theme: "blue",
-      icon: <Cpu className="w-12 h-12" />
-    },
-    {
-      id: 13,
-      title: "Gestión de Proyectos Ágiles 2501",
-      progress: 75,
-      theme: "green",
-      icon: <Briefcase className="w-12 h-12" />
-    },
-    {
-      id: 14,
-      title: "Diseño UX/UI Moderno 2501",
-      progress: 100,
-      theme: "pink",
-      icon: <Settings className="w-12 h-12" />
-    },
-    {
-      id: 15,
-      title: "Data Science con Python 2501",
-      progress: 30,
-      theme: "teal",
-      icon: <Book className="w-12 h-12" />
-    },
-    {
-      id: 16,
-      title: "Ciberseguridad Empresarial 2501",
-      progress: 60,
-      theme: "dark",
-      icon: <Settings className="w-12 h-12" />
-    },
-    {
-      id: 17,
-      title: "Blockchain y Criptomonedas 2501",
-      progress: 0,
-      theme: "orange",
-      icon: <Cpu className="w-12 h-12" />
-    },
-    {
-      id: 18,
-      title: "Machine Learning Avanzado 2501",
-      progress: 40,
-      theme: "cyan",
-      icon: <Cpu className="w-12 h-12" />
-    }
-  ];
+  const [itemsPerPage, setItemsPerPage] = useState(8);
+  const [courses, setCourses] = useState<any[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const fetchCourses = async () => {
+      if (!session?.user?.email) return;
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await fetch(`${API_URL}/items/Inscripciones?fields=*,curso_id.Titulo.*,curso_id.Titulo.id_moodle.*&filter[usuario_id][usuario][_eq]=${session.user.email}`,
+          {
+            headers: { 'Authorization': `Bearer ${API_TOKEN}` }
+          }
+        );
+        const data = await res.json();
+        // Mapear los datos a formato de tarjeta
+        const mapped = (data.data || []).map((item: Inscripcion, idx: number) => ({
+          id: item.id,
+          title: item.curso_id?.Titulo?.titulo || '',
+          startDate: item.curso_id?.Titulo?.fecha_inicio || '',
+          endDate: item.curso_id?.Titulo?.fecha_fin || '',
+          idMoodle: item.curso_id?.Titulo?.id_moodle || '',
+          progress: 0, // Si hay progreso real, reemplazar aquí
+          theme: ['purple','blue','dark','green','lightBlue','orange','teal','cyan','pink'][idx % 9],
+          icon: <Book className="w-12 h-12" />,
+          imageUrl: undefined // Si hay imagen, mapear aquí
+        }));
+        setCourses(mapped);
+      } catch (err) {
+        setError('Error al cargar cursos');
+        setCourses([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchCourses();
+  }, [session]);
 
   // Cálculos de paginación
   const totalPages = Math.ceil(courses.length / itemsPerPage);
@@ -312,15 +254,14 @@ const CourseGrid = () => {
   const endIndex = startIndex + itemsPerPage;
   const currentCourses = courses.slice(startIndex, endIndex);
 
-  const handlePageChange = (page) => {
+  const handlePageChange = (page: number) => {
     setCurrentPage(page);
-    // Scroll suave hacia arriba cuando cambie la página
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleItemsPerPageChange = (newItemsPerPage) => {
+  const handleItemsPerPageChange = (newItemsPerPage: number) => {
     setItemsPerPage(newItemsPerPage);
-    setCurrentPage(1); // Resetear a la primera página
+    setCurrentPage(1);
   };
 
   return (
@@ -332,7 +273,6 @@ const CourseGrid = () => {
             <h1 className="text-2xl font-bold text-gray-800 mb-2">Mis cursos</h1>
             <p className="text-gray-600">Continúa con tu aprendizaje</p>
           </div>
-          
           {/* Selector de elementos por página */}
           <div className="flex items-center space-x-2">
             <label htmlFor="itemsPerPage" className="text-sm text-gray-600">
@@ -344,30 +284,42 @@ const CourseGrid = () => {
               onChange={(e) => handleItemsPerPageChange(Number(e.target.value))}
               className="border border-gray-300 rounded px-3 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
             >
-              {/* <option value={4}>4 por página</option> */}
               <option value={8}>8 por página</option>
               <option value={12}>12 por página</option>
               <option value={16}>16 por página</option>
             </select>
           </div>
         </div>
-        
         {/* Grid de cursos */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[600px]">
-          {currentCourses.map((course) => (
-            <CourseCard key={course.id} course={course} />
-          ))}
-        </div>
-        
+        {loading ? (
+          <div className="min-h-[300px] flex items-center justify-center">
+            <span className="text-gray-500">Cargando cursos...</span>
+          </div>
+        ) : error ? (
+          <div className="min-h-[300px] flex items-center justify-center">
+            <span className="text-red-500">{error}</span>
+          </div>
+        ) : courses.length === 0 ? (
+          <div className="min-h-[300px] flex items-center justify-center">
+            <span className="text-gray-500">No tienes cursos inscritos.</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[600px]">
+            {currentCourses.map((course) => (
+              <CourseCard key={course.id} course={course} />
+            ))}
+          </div>
+        )}
         {/* Paginación */}
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={handlePageChange}
-          itemsPerPage={itemsPerPage}
-          totalItems={courses.length}
-        />
-        
+        {!loading && !error && courses.length > 0 && (
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            itemsPerPage={itemsPerPage}
+            totalItems={courses.length}
+          />
+        )}
       </div>
     </div>
   );

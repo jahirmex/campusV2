@@ -3,6 +3,7 @@ import { useSession } from 'next-auth/react';
 
 const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL || 'https://devcontrolescolar.plai.mx';
 const API_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
+const MOODLE_URL = process.env.NEXT_PUBLIC_MOODLE_URL || '';
 
 // Tipos para los datos de la API
 interface Titulo {
@@ -19,7 +20,6 @@ interface CursoId {
 interface Inscripcion {
   id: number;
   curso_id: CursoId;
-  // Puedes agregar más campos si los necesitas
 }
 
 interface CourseItemProps {
@@ -30,23 +30,12 @@ interface CourseItemProps {
     idMoodle: string;
     id: number;
   };
-  onViewMore: (id: number) => void;
 }
 
-function CourseItem({ course, onViewMore }: CourseItemProps) {
-  // Si quieres usar status, puedes obtenerlo de la API y agregarlo al tipo
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'Completado':
-        return 'bg-green-100 text-green-800';
-      case 'En progreso':
-        return 'bg-yellow-100 text-yellow-800';
-      case 'Pendiente':
-        return 'bg-gray-100 text-gray-800';
-      default:
-        return 'bg-gray-100 text-gray-800';
-    }
-  };
+function CourseItem({ course }: CourseItemProps) {
+  const moodleLink = course.idMoodle
+    ? `${MOODLE_URL}/course/view.php?id=${course.idMoodle}`
+    : '#';
 
   return (
     <>
@@ -61,22 +50,21 @@ function CourseItem({ course, onViewMore }: CourseItemProps) {
         <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
           {course.endDate ? new Date(course.endDate).toLocaleDateString('es-MX') : ''}
         </td>
-        <td className="px-4 lg:px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-          {course.idMoodle}
-        </td>
         <td className="px-4 lg:px-6 py-4 whitespace-nowrap">
-          <button
-            onClick={() => onViewMore(course.id)}
+          <a
+            href={moodleLink}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex items-center px-3 py-1 border border-blue-300 text-xs font-medium rounded-full text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
           >
             Ver más
-          </button>
+          </a>
         </td>
       </tr>
 
       {/* Vista móvil - cards */}
       <tr className="md:hidden">
-        <td colSpan={5} className="p-0">
+        <td colSpan={4} className="p-0">
           <div className="p-4 border-b border-gray-200 hover:bg-gray-50">
             <div className="space-y-2">
               <div className="font-medium text-gray-900">{course.name}</div>
@@ -85,17 +73,14 @@ function CourseItem({ course, onViewMore }: CourseItemProps) {
                 <div>Fin: {course.endDate ? new Date(course.endDate).toLocaleDateString('es-MX') : ''}</div>
               </div>
               <div className="flex flex-wrap gap-2 items-center">
-                {/* Si tienes status, puedes mostrarlo aquí */}
-                {/* <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(course.status)}`}>{course.status}</span> */}
-                <span className="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">
-                  ID Moodle: {course.idMoodle}
-                </span>
-                <button
-                  onClick={() => onViewMore(course.id)}
+                <a
+                  href={moodleLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="inline-flex items-center px-3 py-1 border border-blue-300 text-xs font-medium rounded-full text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors"
                 >
                   Ver más
-                </button>
+                </a>
               </div>
             </div>
           </div>
@@ -162,15 +147,6 @@ export default function CourseList() {
     if (page >= 1 && page <= totalPages) {
       setCurrentPage(page);
     }
-  };
-
-  // Función para manejar "Ver más"
-  const handleViewMore = (courseId: number) => {
-    // Aquí puedes implementar la navegación a la página del curso
-    // Por ejemplo, usando Next.js router:
-    // router.push(`/cursos/${courseId}`);
-    console.log(`Navegando al curso con ID: ${courseId}`);
-    alert(`Redirigiendo al curso con ID: ${courseId}`);
   };
 
   // Generar números de página a mostrar
@@ -258,9 +234,6 @@ export default function CourseList() {
                   Finaliza
                 </th>
                 <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  ID Moodle
-                </th>
-                <th className="px-4 lg:px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   {/* Acciones */}
                 </th>
               </tr>
@@ -276,7 +249,6 @@ export default function CourseList() {
                     idMoodle: item.curso_id?.Titulo?.id_moodle || '',
                     id: item.id
                   }} 
-                  onViewMore={handleViewMore}
                 />
               ))}
             </tbody>
