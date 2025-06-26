@@ -378,9 +378,15 @@ const ExampleCalendar = () => {
         const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL;
         const MOODLE_URL = process.env.NEXT_PUBLIC_MOODLE_URL;
         const MOODLE_TOKEN = '58b7fbc4aa2818b5890bce156d666c51';
+        const DIRECTUS_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
 
         // 1. Obtener los ids de los cursos (id_moodle) del usuario
-        const directusRes = await fetch(`${API_URL}/items/Inscripciones?fields=curso_id.Titulo.id_moodle,curso_id.Titulo.titulo&filter[usuario_id][usuario][_eq]=${session.user.email}`);
+        const directusRes = await fetch(
+          `${API_URL}/items/Inscripciones?fields=curso_id.Titulo.id_moodle,curso_id.Titulo.titulo&filter[usuario_id][usuario][_eq]=${session.user.email}`,
+          {
+            headers: { 'Authorization': `Bearer ${DIRECTUS_TOKEN}` }
+          }
+        );
         const directusData = await directusRes.json();
         const idMoodleArr = (directusData.data || [])
           .map((item: any) => item.curso_id?.Titulo?.id_moodle)

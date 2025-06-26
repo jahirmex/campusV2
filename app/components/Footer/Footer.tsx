@@ -100,18 +100,22 @@ export const Footer = () => {
       <div className="container mx-auto px-2 sm:px-4 lg:px-8">
         {/* Sección de logos - Completamente responsivo */}
         <div className="mb-4 md:mb-8">
-          <div className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-5 lg:flex lg:flex-wrap lg:justify-center lg:items-center lg:gap-6 xl:gap-8">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:flex md:flex-wrap md:justify-center md:items-center gap-4 sm:gap-6 md:gap-8 lg:gap-10 xl:gap-12">
             {logos.map((logo, index) => (
-              <div key={index} className="flex justify-center items-center">
-                <div className="relative">
+              <div
+                key={index}
+                className={`flex justify-center items-center mb-2 sm:mb-0 ${index === logos.length - 1 ? 'col-span-2 sm:col-span-1' : ''}`}
+                style={index === logos.length - 1 ? { gridColumn: 'span 2 / span 2' } : {}}
+              >
+                <div className="relative w-full flex justify-center">
                   <Image
                     src={logo.src}
                     alt={logo.alt}
-                    width={logo.mobileWidth}
-                    height={logo.mobileHeight}
-                    className="object-contain w-auto h-8 sm:h-10 md:h-12 lg:h-14 xl:h-16 max-w-full"
+                    width={logo.mobileWidth * 1.7}
+                    height={logo.mobileHeight * 1.7}
+                    className="object-contain w-auto h-16 sm:h-20 md:h-24 lg:h-28 xl:h-32 max-w-full"
                     style={{
-                      maxWidth: '80px',
+                      maxWidth: '150px',
                       height: 'auto'
                     }}
                     priority={index < 3}

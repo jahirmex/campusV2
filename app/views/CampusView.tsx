@@ -4,9 +4,7 @@ import NavigationMenu from '../components/NavigationMenu/NavigationMenu';
 import Calendar from '../components/Calendar/Calendar';
 import CoursesList from '../components/CourseList/CourseList';
 import CourseCarousel from '../components/CourseCarousel/CourseCarousel';
-// import CompletedCourses from './CompletedCourses';
-// import AvailableCourses from './AvailableCourses';
-// import RecentActivities from './RecentActivities';
+import CourseActivities from '../components/CourseActivities/CourseActivities';
 
 const CampusDashboard = () => {
   return (
@@ -26,6 +24,7 @@ const CampusDashboard = () => {
           <div className="lg:col-span-2 space-y-6">
             <CoursesList />
             <Calendar />
+            <CourseActivities />
           </div>
           
           {/* Columna derecha */}
