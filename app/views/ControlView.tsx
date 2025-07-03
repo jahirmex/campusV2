@@ -7,174 +7,65 @@ import { FaBookOpen, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import {Book} from 'lucide-react';
 import Link from 'next/link';
 import CourseAccordion from '../components/CourseAccordion/CourseAccordion';
+import { useSession } from 'next-auth/react';
 
 export default function UserProfile() {
+  const { data: session } = useSession();
   const [activeSection, setActiveSection] = useState<ActiveSection>('Courses');
   const [currentPage, setCurrentPage] = useState(1);
   const [coursesCurrentPage, setCoursesCurrentPage] = useState(1);
+  const [completedCourses, setCompletedCourses] = useState<any[]>([]);
+  const [userGrades, setUserGrades] = useState<any[]>([]);
   const coursesPerPage = 5;
   const completedCoursesPerPage = 9;
 
-  const userCourses = [
-    {
-      id: 1,
-      name: "Matemáticas Avanzadas",
-      description: "Curso de cálculo diferencial e integral",
-      total_grade: 85.5,
-      sections: [
-        {
-          id: 1,
-          name: "Bloque 1: Límites",
-          description: "Introducción a límites y continuidad",
-          grade: 90
-        },
-        {
-          id: 2,
-          name: "Bloque 2: Derivadas",
-          description: "Cálculo de derivadas",
-          grade: 85
-        },
-        {
-          id: 3,
-          name: "Bloque 3: Integrales",
-          description: "Cálculo integral",
-          grade: 82
-        }
-      ]
-    },
-    {
-      id: 2,
-      name: "Programación Web",
-      description: "Desarrollo de aplicaciones web modernas",
-      total_grade: 92.3,
-      sections: [
-        {
-          id: 4,
-          name: "HTML/CSS",
-          description: "Estructura y diseño web",
-          grade: 95
-        },
-        {
-          id: 5,
-          name: "JavaScript",
-          description: "Programación del lado cliente",
-          grade: 88
-        },
-        {
-          id: 6,
-          name: "React",
-          description: "Desarrollo con React",
-          grade: 94
-        }
-      ]
-    },
-    // Agrega más cursos de ejemplo para probar la paginación
-    {
-      id: 3,
-      name: "Base de Datos",
-      description: "Diseño y administración de bases de datos",
-      total_grade: 88.7,
-      sections: [
-        {
-          id: 7,
-          name: "SQL Básico",
-          description: "Consultas básicas",
-          grade: 92
-        },
-        {
-          id: 8,
-          name: "Diseño de BD",
-          description: "Modelado de datos",
-          grade: 85
-        }
-      ]
-    },
-    {
-      id: 4,
-      name: "Algoritmos y Estructuras de Datos",
-      description: "Fundamentos de programación",
-      total_grade: 91.2,
-      sections: [
-        {
-          id: 9,
-          name: "Arrays y Listas",
-          description: "Estructuras lineales",
-          grade: 89
-        },
-        {
-          id: 10,
-          name: "Árboles",
-          description: "Estructuras jerárquicas",
-          grade: 93
-        }
-      ]
-    },
-    {
-      id: 5,
-      name: "Redes de Computadoras",
-      description: "Fundamentos de networking",
-      total_grade: 87.3,
-      sections: [
-        {
-          id: 11,
-          name: "Protocolos TCP/IP",
-          description: "Comunicación en red",
-          grade: 88
-        },
-        {
-          id: 12,
-          name: "Seguridad en Redes",
-          description: "Protección de datos",
-          grade: 86
-        }
-      ]
-    },
-    {
-      id: 6,
-      name: "Inteligencia Artificial",
-      description: "Introducción a IA y ML",
-      total_grade: 93.8,
-      sections: [
-        {
-          id: 13,
-          name: "Machine Learning",
-          description: "Aprendizaje automático",
-          grade: 95
-        },
-        {
-          id: 14,
-          name: "Deep Learning",
-          description: "Redes neuronales",
-          grade: 92
-        }
-      ]
-    }
-  ];
+  useEffect(() => {
+    if (!session?.user?.email) return;
+    const fetchCourses = async () => {
+      const directusUrl = process.env.NEXT_PUBLIC_DIRECTUS_URL;
+      const email = encodeURIComponent(session.user.email);
+      const url = `${directusUrl}/items/calificaciones?fields=usuario_id.nombres,usuario_id.apellido_paterno,usuario_id.apellido_materno,usuario_id.matricula,curso_id.Titulo.titulo,curso_id.Titulo.codigo,curso_id.eje_tematico,curso_id.modalidad,curso_id.Titulo.fecha_inicio,curso_id.Titulo.fecha_fin,curso_id.total_de_horas,curso_id.plantilla_de_certificado.tipo_de_plantilla,curso_id.plantilla_de_certificado.logo_1,curso_id.plantilla_de_certificado.firma_aliado_1,curso_id.plantilla_de_certificado.firma_aliado_2,curso_id.plantilla_de_certificado.nombre_firmante_1,curso_id.plantilla_de_certificado.nombre_firmante_2,curso_id.plantilla_de_certificado.cargo_aliado_1,curso_id.plantilla_de_certificado.cargo_aliado_2,curso_id.plantilla_de_certificado.nombre_institucion_aliado_1,curso_id.plantilla_de_certificado.nombre_institucion_aliado_2&filter[usuario_id][usuario][_eq]=${email}&filter[estatus_de_evaluacion][_eq]=Aprobado`;
+      try {
+        const res = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_DIRECTUS_TOKEN}`
+          }
+        });
+        const data = await res.json();
+        setCompletedCourses(data.data || []);
+      } catch (e) {
+        setCompletedCourses([]);
+      }
+    };
+    fetchCourses();
+  }, [session]);
 
-  // Datos de ejemplo para cursos completados
-  const completedCourses = [
-    { key: 'course1', label: 'Matemáticas Básicas', value: "Álgebra y Geometría", icon: FaBookOpen, color: '#667eea' },
-    { key: 'course2', label: 'Programación Python', value: "Fundamentos de Python", icon: FaBookOpen, color: '#f093fb' },
-    { key: 'course3', label: 'Diseño Web', value: "HTML, CSS y JavaScript", icon: FaBookOpen, color: '#4facfe' },
-    { key: 'course4', label: 'Base de Datos', value: "MySQL y PostgreSQL", icon: FaBookOpen, color: '#43e97b' },
-    { key: 'course5', label: 'Marketing Digital', value: "SEO y SEM", icon: FaBookOpen, color: '#fa709a' },
-    { key: 'course6', label: 'Inglés Intermedio', value: "Conversación y Gramática", icon: FaBookOpen, color: '#667eea' },
-    { key: 'course7', label: 'Análisis de Datos', value: "Excel y Power BI", icon: FaBookOpen, color: '#f093fb' },
-    { key: 'course8', label: 'Fotografía Digital', value: "Técnicas y Composición", icon: FaBookOpen, color: '#4facfe' },
-    { key: 'course9', label: 'Gestión de Proyectos', value: "Metodologías Ágiles", icon: FaBookOpen, color: '#43e97b' },
-    { key: 'course10', label: 'Contabilidad Básica', value: "Principios Contables", icon: FaBookOpen, color: '#fa709a' },
-    { key: 'course11', label: 'Redes Sociales', value: "Estrategias de Contenido", icon: FaBookOpen, color: '#667eea' },
-    { key: 'course12', label: 'Machine Learning', value: "Algoritmos y Modelos", icon: FaBookOpen, color: '#f093fb' },
-    { key: 'course13', label: 'Seguridad Informática', value: "Ethical Hacking", icon: FaBookOpen, color: '#4facfe' },
-    { key: 'course14', label: 'UX/UI Design', value: "Experiencia de Usuario", icon: FaBookOpen, color: '#43e97b' },
-    { key: 'course15', label: 'E-commerce', value: "Tiendas en Línea", icon: FaBookOpen, color: '#fa709a' },
-  ];
+  // Fetch para historial académico (acordiones)
+  useEffect(() => {
+    if (!session?.user?.email) return;
+    const fetchGrades = async () => {
+      const directusUrl = process.env.NEXT_PUBLIC_DIRECTUS_URL;
+      const email = encodeURIComponent(session.user.email);
+      // Solo los campos requeridos
+      const url = `${directusUrl}/items/calificaciones?fields=calificacion_total,estatus_de_evaluacion,curso_id.Titulo.titulo_corto&filter[usuario_id][usuario][_eq]=${email}`;
+      try {
+        const res = await fetch(url, {
+          headers: {
+            Authorization: `Bearer ${process.env.NEXT_PUBLIC_DIRECTUS_TOKEN}`
+          }
+        });
+        const data = await res.json();
+        setUserGrades(data.data || []);
+      } catch (e) {
+        setUserGrades([]);
+      }
+    };
+    fetchGrades();
+  }, [session]);
 
-  // Calcular paginación para historial académico (calificaciones)
-  const totalPages = Math.ceil(userCourses.length / coursesPerPage);
-  const startIndex = (currentPage - 1) * coursesPerPage;
-  const endIndex = startIndex + coursesPerPage;
-  const currentCourses = userCourses.slice(startIndex, endIndex);
+  const handleClick = () => {
+    alert('se genera el certificado en nuestro backend y demas cosas ; )');
+  };
 
   // Calcular paginación para cursos completados
   const totalCoursesPages = Math.ceil(completedCourses.length / completedCoursesPerPage);
@@ -182,49 +73,16 @@ export default function UserProfile() {
   const coursesEndIndex = coursesStartIndex + completedCoursesPerPage;
   const currentCompletedCourses = completedCourses.slice(coursesStartIndex, coursesEndIndex);
 
-  // Funciones de navegación para historial académico
-  const goToNextPage = () => {
-    if (currentPage < totalPages) {
-      setCurrentPage(currentPage + 1);
-    }
-  };
+  // Filtros para historial académico
+  const [gradeStatusFilter, setGradeStatusFilter] = useState('');
+  const [gradeTitleFilter, setGradeTitleFilter] = useState('');
 
-  const goToPreviousPage = () => {
-    if (currentPage > 1) {
-      setCurrentPage(currentPage - 1);
-    }
-  };
-
-  const goToPage = (page) => {
-    setCurrentPage(page);
-  };
-
-  // Funciones de navegación para cursos completados
-  const goToNextCoursesPage = () => {
-    if (coursesCurrentPage < totalCoursesPages) {
-      setCoursesCurrentPage(coursesCurrentPage + 1);
-    }
-  };
-
-  const goToPreviousCoursesPage = () => {
-    if (coursesCurrentPage > 1) {
-      setCoursesCurrentPage(coursesCurrentPage - 1);
-    }
-  };
-
-  const goToCoursesPage = (page) => {
-    setCoursesCurrentPage(page);
-  };
-
-  // Resetear páginas cuando cambie de sección
-  useEffect(() => {
-    setCurrentPage(1);
-    setCoursesCurrentPage(1);
-  }, [activeSection]);
-
-  const handleClick = () => {
-    alert('se genera el certificado en nuestro backend y demas cosas ; )');
-  };
+  // Filtrado de calificaciones
+  const filteredUserGrades = userGrades.filter(item => {
+    const statusMatch = gradeStatusFilter ? (item.estatus_de_evaluacion || '').toLowerCase() === gradeStatusFilter : true;
+    const titleMatch = gradeTitleFilter ? (item.curso_id?.Titulo?.titulo_corto || '').toLowerCase().includes(gradeTitleFilter.toLowerCase()) : true;
+    return statusMatch && titleMatch;
+  });
 
   return (
     <div className="min-h-4/5">
@@ -284,15 +142,19 @@ export default function UserProfile() {
 
             {/* Courses Content */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-              {currentCompletedCourses.map(({ key, label, value, icon: Icon, color, span }) => (
-                <div key={key} className={`bg-white rounded-2xl shadow-lg p-4 sm:p-6 hover:shadow-xl transition-all duration-300 border border-gray-100 ${span || ''}`}>
+              {currentCompletedCourses.map((item, idx) => (
+                <div key={idx} className="bg-white rounded-2xl shadow-lg p-4 sm:p-6 hover:shadow-xl transition-all duration-300 border border-gray-100">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 sm:p-3 rounded-xl flex-shrink-0" style={{ backgroundColor: `${color}20` }}>
-                      <Icon style={{ color }} size={16} className="sm:w-5 sm:h-5" />
+                    <div className="p-2 sm:p-3 rounded-xl flex-shrink-0 bg-blue-50">
+                      <FaBookOpen style={{ color: '#667eea' }} size={16} className="sm:w-5 sm:h-5" />
                     </div>
-                    <h3 className="font-semibold text-gray-700 text-sm sm:text-base min-w-0">{label}</h3>
+                    <h3 className="font-semibold text-gray-700 text-sm sm:text-base min-w-0">
+                      {item.curso_id?.eje_tematico || 'Sin eje temático'}
+                    </h3>
                   </div>
-                  <p className="text-gray-800 font-medium text-base sm:text-lg break-words">{value}</p>
+                  <p className="text-gray-800 font-medium text-base sm:text-lg break-words">
+                    {item.curso_id?.Titulo?.titulo || 'Sin título'}
+                  </p>
                   <button className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 mt-2 rounded transition-colors duration-200" onClick={handleClick}>
                     Descargar certificado
                   </button>
@@ -359,7 +221,7 @@ export default function UserProfile() {
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div>
                 <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Calificaciones</h2>
-                <p className="text-gray-600 mt-1 text-sm sm:text-base">Consulta las calificaciones de tus cursos completados</p>
+                <p className="text-gray-600 mt-1 text-sm sm:text-base">Consulta las calificaciones de tus cursos</p>
               </div>
               <button 
                 className="flex items-center gap-2 px-4 sm:px-6 py-2 sm:py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-xl hover:shadow-lg transition-all duration-300 hover:scale-105 text-sm sm:text-base flex-shrink-0"
@@ -368,69 +230,65 @@ export default function UserProfile() {
               </button>
             </div>
 
+            {/* Filtros */}
+            <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+              <input
+                type="text"
+                placeholder="Buscar por título del curso..."
+                className="border border-gray-300 text-gray-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                value={gradeTitleFilter}
+                onChange={e => setGradeTitleFilter(e.target.value)}
+              />
+              <select
+                className="border border-gray-300 text-gray-700 rounded px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"
+                value={gradeStatusFilter}
+                onChange={e => setGradeStatusFilter(e.target.value)}
+              >
+                <option value="">Todos los estatus</option>
+                <option value="aprobado">Aprobado</option>
+                <option value="no aprobado">No aprobado</option>
+              </select>
+            </div>
+
             {/* Información de paginación */}
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-gray-50 p-4 rounded-lg">
               <div className="text-sm text-gray-600">
-                Mostrando {startIndex + 1} - {Math.min(endIndex, userCourses.length)} de {userCourses.length} cursos
-              </div>
-              <div className="text-sm text-gray-600">
-                Página {currentPage} de {totalPages}
+                Mostrando {filteredUserGrades.length} cursos
               </div>
             </div>
 
             {/* Accordions con cursos paginados */}
-            <CourseAccordion courses={currentCourses} />
-
-            {/* Controles de paginación */}
-            {totalPages > 1 && (
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mt-8">
-                {/* Botones de navegación */}
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={goToPreviousPage}
-                    disabled={currentPage === 1}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 ${
-                      currentPage === 1
-                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                        : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400'
-                    }`}
-                  >
-                    <FaChevronLeft size={12} />
-                    Anterior
-                  </button>
-
-                  <button
-                    onClick={goToNextPage}
-                    disabled={currentPage === totalPages}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-lg transition-all duration-200 ${
-                      currentPage === totalPages
-                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                        : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400'
-                    }`}
-                  >
-                    Siguiente
-                    <FaChevronRight size={12} />
-                  </button>
-                </div>
-
-                {/* Números de página */}
-                <div className="flex items-center gap-1">
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-                    <button
-                      key={page}
-                      onClick={() => goToPage(page)}
-                      className={`w-10 h-10 rounded-lg font-medium text-sm transition-all duration-200 ${
-                        page === currentPage
-                          ? 'bg-purple-600 text-white shadow-lg'
-                          : 'bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400'
-                      }`}
-                    >
-                      {page}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            <div className="space-y-4">
+              {filteredUserGrades.length === 0 && <div className="text-gray-500">No hay calificaciones registradas.</div>}
+              {filteredUserGrades.map((item, idx) => {
+                const status = (item.estatus_de_evaluacion || '').toLowerCase();
+                const badgeColor = status === 'aprobado' ? 'bg-green-100 text-green-800 border-green-300' : 'bg-red-100 text-red-800 border-red-300';
+                return (
+                  <div key={idx} className="bg-white rounded-xl shadow p-4 flex flex-col gap-2">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <div>
+                        <div className="font-semibold text-lg text-gray-800">
+                          {item.curso_id?.Titulo?.titulo_corto || 'Sin título'}
+                        </div>
+                      </div>
+                      <div className="hidden sm:flex flex-col items-end text-right">
+                        <div className="text-2xl font-bold text-purple-600">{item.calificacion_total ?? '--'}</div>
+                        <div className="text-xs text-gray-400">Calificación total</div>
+                        <span className={`inline-block border px-2 py-0.5 rounded text-xs font-semibold mt-2 ${badgeColor}`}>Estatus: {item.estatus_de_evaluacion || 'Sin estatus'}</span>
+                      </div>
+                    </div>
+                    {/* Mobile: badge izq, calificación der, ambos en el mismo renglón */}
+                    <div className="flex sm:hidden flex-row justify-between items-end mt-2">
+                      <span className={`inline-block border px-2 py-0.5 rounded text-xs font-semibold ${badgeColor}`}>Estatus: {item.estatus_de_evaluacion || 'Sin estatus'}</span>
+                      <div className="text-right">
+                        <div className="text-2xl font-bold text-purple-600">{item.calificacion_total ?? '--'}</div>
+                        <div className="text-xs text-gray-400">Calificación total</div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

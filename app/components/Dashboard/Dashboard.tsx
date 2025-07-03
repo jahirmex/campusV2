@@ -9,30 +9,22 @@ import CampusView from "../../views/CampusView";
 import ProfileView from "../../views/ProfileView";
 import ControlView from '@/app/views/ControlView';
 import SpacesGrid from '../SpaceGrid/SpaceGrid';
+import type { ViewType } from "../../types/ActiveSections";
 
 // Componente de contenido principal
 function MainContent({ currentView }: { currentView: ViewType }) {
   const getContent = () => {
     switch (currentView) {
       case 'campus':
-        return (
-          <CampusView />
-        );
+        return <CampusView />;
       case 'courses':
-        return (
-          <CoursesView />
-        );
+        return <CoursesView />;
       case 'control':
-        return (<ControlView />);
-
+        return <ControlView />;
       case 'spaces':
-        return (
-          <SpacesGrid />
-        );
+        return <SpacesGrid />;
       case 'profile':
-        return (
-          <ProfileView />
-        );
+        return <ProfileView />;
       case 'help':
         return (
           <div>
@@ -83,8 +75,10 @@ function MainContent({ currentView }: { currentView: ViewType }) {
   };
 
   return (
-    <div className="p-4 lg:p-6">
-      {getContent()}
+    <div className="flex flex-col min-h-screen p-4 lg:p-6">
+      <div className="flex-1">
+        {getContent()}
+      </div>
     </div>
   );
 }
@@ -122,6 +116,7 @@ function getViewTitle(view: ViewType): string {
     case 'help':
       return 'Ayuda';
     case 'campus':
+      return 'Inicio';
     default:
       return 'Campus';
   }
@@ -174,13 +169,12 @@ export default function DashboardLayout() {
           </div>
         </header>
 
-        {/* Contenido principal y footer sticky */}
+        {/* Contenido principal y footer al final del contenido */}
         <div className="flex-1 flex flex-col min-h-0">
           <main className="flex-1 bg-gray-50 overflow-y-auto min-h-0">
             <MainContent currentView={currentView} />
-            {isMobile && <Footer />}
+            <Footer/>
           </main>
-          {!isMobile && <Footer />}
         </div>
       </div>
     </div>
