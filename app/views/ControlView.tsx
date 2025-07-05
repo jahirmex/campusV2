@@ -8,6 +8,11 @@ import {Book} from 'lucide-react';
 import Link from 'next/link';
 import CourseAccordion from '../components/CourseAccordion/CourseAccordion';
 import { useSession } from 'next-auth/react';
+import { Toaster, toast } from 'sonner';
+
+// Definir tipo para ActiveSection antes del componente
+
+type ActiveSection = 'Courses' | 'Notes';
 
 export default function UserProfile() {
   const { data: session } = useSession();
@@ -19,12 +24,13 @@ export default function UserProfile() {
   const coursesPerPage = 5;
   const completedCoursesPerPage = 9;
 
+  // Fetch para cursos terminados
   useEffect(() => {
-    if (!session?.user?.email) return;
+    const email = session?.user?.email ? encodeURIComponent(session.user.email) : '';
+    if (!email) return;
     const fetchCourses = async () => {
       const directusUrl = process.env.NEXT_PUBLIC_DIRECTUS_URL;
-      const email = encodeURIComponent(session.user.email);
-      const url = `${directusUrl}/items/calificaciones?fields=usuario_id.nombres,usuario_id.apellido_paterno,usuario_id.apellido_materno,usuario_id.matricula,curso_id.Titulo.titulo,curso_id.Titulo.codigo,curso_id.eje_tematico,curso_id.modalidad,curso_id.Titulo.fecha_inicio,curso_id.Titulo.fecha_fin,curso_id.total_de_horas,curso_id.plantilla_de_certificado.tipo_de_plantilla,curso_id.plantilla_de_certificado.logo_1,curso_id.plantilla_de_certificado.firma_aliado_1,curso_id.plantilla_de_certificado.firma_aliado_2,curso_id.plantilla_de_certificado.nombre_firmante_1,curso_id.plantilla_de_certificado.nombre_firmante_2,curso_id.plantilla_de_certificado.cargo_aliado_1,curso_id.plantilla_de_certificado.cargo_aliado_2,curso_id.plantilla_de_certificado.nombre_institucion_aliado_1,curso_id.plantilla_de_certificado.nombre_institucion_aliado_2&filter[usuario_id][usuario][_eq]=${email}&filter[estatus_de_evaluacion][_eq]=Aprobado`;
+      const url = `${directusUrl}/items/calificaciones?fields=usuario_id.nombres,usuario_id.apellido_paterno,usuario_id.apellido_materno,usuario_id.matricula,curso_id.Titulo.titulo,curso_id.Titulo.codigo,curso_id.eje_tematico,curso_id.modalidad,curso_id.Titulo.fecha_inicio,curso_id.Titulo.fecha_fin,curso_id.total_de_horas,curso_id.plantilla_de_certificado.*&filter[usuario_id][usuario][_eq]=${email}&filter[estatus_de_evaluacion][_eq]=Aprobado`;
       try {
         const res = await fetch(url, {
           headers: {
@@ -42,10 +48,10 @@ export default function UserProfile() {
 
   // Fetch para historial académico (acordiones)
   useEffect(() => {
-    if (!session?.user?.email) return;
+    const email = session?.user?.email ? encodeURIComponent(session.user.email) : '';
+    if (!email) return;
     const fetchGrades = async () => {
       const directusUrl = process.env.NEXT_PUBLIC_DIRECTUS_URL;
-      const email = encodeURIComponent(session.user.email);
       // Solo los campos requeridos
       const url = `${directusUrl}/items/calificaciones?fields=calificacion_total,estatus_de_evaluacion,curso_id.Titulo.titulo_corto&filter[usuario_id][usuario][_eq]=${email}`;
       try {
@@ -67,8 +73,55 @@ export default function UserProfile() {
     alert('se genera el certificado en nuestro backend y demas cosas ; )');
   };
 
-  // Calcular paginación para cursos completados
+  // Función para descargar/generar certificado
+  const handleCertificado = async (curso: any) => {
+    const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
+    // Mostrar toast de carga
+    const toastId = toast.loading('Generando certificado...');
+    try {
+      const res = await fetch(`${backendUrl}/api/certificado`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          usuario_id: curso.usuario_id,
+          curso_id: curso.curso_id
+        })
+      });
+
+      if (!res.ok) {
+        toast.error('Error al generar el certificado.', { id: toastId });
+        throw new Error(`Error: ${res.status}`);
+      }
+
+      // Obtener el blob del PDF
+      const blob = await res.blob();
+      // Crear una URL temporal para el blob
+      const pdfUrl = window.URL.createObjectURL(blob);
+      // Abrir el PDF en una nueva ventana
+      window.open(pdfUrl, '_blank');
+      // Limpiar la URL temporal después de un momento
+      setTimeout(() => {
+        window.URL.revokeObjectURL(pdfUrl);
+      }, 100);
+      toast.success('Certificado generado correctamente.', { id: toastId });
+    } catch (e) {
+      toast.error('Error al generar el certificado. Por favor intente más tarde.', { id: toastId });
+    }
+  };
+
+  // Funciones de paginación para cursos completados
   const totalCoursesPages = Math.ceil(completedCourses.length / completedCoursesPerPage);
+  const goToPreviousCoursesPage = () => {
+    setCoursesCurrentPage((prev) => Math.max(prev - 1, 1));
+  };
+  const goToNextCoursesPage = () => {
+    setCoursesCurrentPage((prev) => Math.min(prev + 1, totalCoursesPages));
+  };
+  const goToCoursesPage = (page: number) => {
+    setCoursesCurrentPage(page);
+  };
+
+  // Calcular paginación para cursos completados
   const coursesStartIndex = (coursesCurrentPage - 1) * completedCoursesPerPage;
   const coursesEndIndex = coursesStartIndex + completedCoursesPerPage;
   const currentCompletedCourses = completedCourses.slice(coursesStartIndex, coursesEndIndex);
@@ -86,6 +139,7 @@ export default function UserProfile() {
 
   return (
     <div className="min-h-4/5">
+      <Toaster position="top-center" richColors />
       {/* Navigation Tabs */}
       <div className="bg-white/60 backdrop-blur-sm border-b border-gray-200">
         <div className="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -155,7 +209,10 @@ export default function UserProfile() {
                   <p className="text-gray-800 font-medium text-base sm:text-lg break-words">
                     {item.curso_id?.Titulo?.titulo || 'Sin título'}
                   </p>
-                  <button className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 mt-2 rounded transition-colors duration-200" onClick={handleClick}>
+                  <button
+                    className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 mt-2 rounded transition-colors duration-200"
+                    onClick={() => handleCertificado(item)}
+                  >
                     Descargar certificado
                   </button>
                 </div>
