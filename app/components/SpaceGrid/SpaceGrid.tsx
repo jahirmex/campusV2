@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { MapPin, Users, Clock, Wifi, Monitor, Mic, ChevronLeft, ChevronRight, Calendar, Settings } from 'lucide-react';
 
 // Componente individual de tarjeta de espacio físico
-const SpaceCard = ({ space }) => {
+const SpaceCard = ({ space }: { space: any }) => {
   const getBackgroundGradient = (theme: string) => {
     const gradients: Record<string, string> = {
       purple: 'bg-gradient-to-br from-purple-600 to-pink-600',

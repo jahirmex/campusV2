@@ -9,7 +9,7 @@ import CampusView from "../../views/CampusView";
 import ProfileView from "../../views/ProfileView";
 import ControlView from '@/app/views/ControlView';
 import SpacesGrid from '../SpaceGrid/SpaceGrid';
-import type { ViewType } from "../../types/ActiveSections";
+import type { ViewType } from '../../types/ActiveSections';
 
 // Componente de contenido principal
 function MainContent({ currentView }: { currentView: ViewType }) {

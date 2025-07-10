@@ -6,7 +6,6 @@ import { SlBadge } from "react-icons/sl";
 import { FaBookOpen, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import {Book} from 'lucide-react';
 import Link from 'next/link';
-import CourseAccordion from '../components/CourseAccordion/CourseAccordion';
 import { useSession } from 'next-auth/react';
 import { Toaster, toast } from 'sonner';
 

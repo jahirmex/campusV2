@@ -6,8 +6,7 @@ import Image from 'next/image';
 import Logo from '../../../public/images/LogoPLAi.png';
 import LogoMin from '../../../public/images/LogoPlaiMin.png';
 import LoginButton from '../LoginButton'; // Ajusta la ruta según tu estructura
-
-export type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'help';
+import type { ViewType } from '../../types/ActiveSections';
 
 interface SidebarProps {
   currentView: ViewType;

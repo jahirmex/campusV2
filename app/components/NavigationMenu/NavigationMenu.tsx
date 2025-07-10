@@ -16,9 +16,7 @@ const NavigationMenu = () => {
     <div className="bg-white rounded-lg shadow-md p-4">
       <ul className="space-y-3">
         {menuItems.map((item, index) => (
-          <li key={index} className={`flex items-center space-x-3 p-2 rounded cursor-pointer hover:bg-gray-50 ${
-            item.active ? 'text-blue-600 bg-blue-50' : 'text-gray-600'
-          }`}>
+          <li key={index} className={`flex items-center space-x-3 p-2 rounded cursor-pointer hover:bg-gray-50 text-gray-600`}>
             {item.icon}
             <span className="text-sm font-medium">{item.label}</span>
           </li>
