@@ -23,7 +23,6 @@ const SpaceCard = ({ space }) => {
       {/* Imagen del espacio */}
       <div className={`h-40 ${getBackgroundGradient(space.theme)} flex items-center justify-center relative`}>
         <div className="text-white">
-          {space.icon}
         </div>
         {space.imageUrl && (
           <img 
@@ -39,7 +38,7 @@ const SpaceCard = ({ space }) => {
           <h3 className="text-lg font-semibold text-gray-800 mt-1">
             {space.name}
           </h3>
-          <p className="text-sm text-gray-600 mt-1 line-clamp-2">
+          <p className="text-sm text-gray-600 mt-1 line-clamp-4">
             {space.description}
           </p>
         </div>
@@ -283,7 +282,8 @@ const SpacesGrid = () => {
         {loading ? (
           <div className="text-center py-12 text-gray-500">Cargando espacios...</div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[600px]">
+          // <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[600px]">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 ">
             {currentSpaces.map((space) => (
               <SpaceCard key={space.id} space={space} />
             ))}
