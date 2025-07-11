@@ -1,6 +1,6 @@
 'use client';
 
-import { ImportIcon, Menu } from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Sidebar } from '../Sidebar/Sidebar';
 import { Footer } from "../Footer/Footer";
@@ -46,7 +46,7 @@ function MainContent({ currentView }: { currentView: ViewType }) {
                       ¿Cómo reservo un espacio físico?
                     </summary>
                     <p className="mt-2 text-gray-600 text-sm">
-                      Ve a la sección "Espacios Físicos" y selecciona el espacio disponible.
+                      Ve a la sección &quot;Espacios Físicos&quot; y selecciona el espacio disponible.
                     </p>
                   </details>
                 </div>

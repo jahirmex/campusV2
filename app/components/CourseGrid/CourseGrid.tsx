@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { Play, Book, Users, Globe, Cpu, Briefcase, Video, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Book, ChevronLeft, ChevronRight } from 'lucide-react';
+import Image from 'next/image';
 
 // Tipos para los datos de la API (igual que en CourseList)
 interface Titulo {
@@ -24,7 +25,21 @@ const API_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
 const MOODLE_URL = process.env.NEXT_PUBLIC_MOODLE_URL || '';
 
 // Componente individual de tarjeta de curso
-const CourseCard = ({ course }: { course: any }) => {
+interface CourseCardProps {
+  course: {
+    id: number;
+    title: string;
+    startDate: string;
+    endDate: string;
+    idMoodle: string;
+    progress: number;
+    theme: string;
+    icon: React.ReactNode;
+    imageUrl?: string;
+  };
+}
+
+const CourseCard: React.FC<CourseCardProps> = ({ course }) => {
   const getProgressColor = (progress: number | null) => {
     if (progress === 0) return 'bg-gray-200';
     if (progress && progress < 50) return 'bg-yellow-400';
@@ -59,10 +74,12 @@ const CourseCard = ({ course }: { course: any }) => {
           {icon}
         </div>
         {course.imageUrl && (
-          <img 
+          <Image 
             src={course.imageUrl} 
             alt={course.title}
-            className="w-full h-full object-cover absolute top-0 left-0 opacity-60"
+            layout="fill"
+            objectFit="cover"
+            className="opacity-60"
           />
         )}
       </div>
@@ -209,7 +226,7 @@ const CourseGrid = () => {
   const { data: session } = useSession();
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(8);
-  const [courses, setCourses] = useState<any[]>([]);
+  const [courses, setCourses] = useState<CourseCardProps['course'][]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -238,7 +255,7 @@ const CourseGrid = () => {
           imageUrl: undefined // Si hay imagen, mapear aquí
         }));
         setCourses(mapped);
-      } catch (err) {
+      } catch {
         setError('Error al cargar cursos');
         setCourses([]);
       } finally {

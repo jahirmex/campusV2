@@ -25,7 +25,7 @@ interface GeneralInfoProps {
   profile: UserProfile | null;
   editForm: UserProfile;
   setEditForm: (form: UserProfile) => void;
-  validateExtraInfo?: () => any;
+  validateExtraInfo?: () => void;
 }
 
 export default function GeneralInfo({ isEditing, setIsEditing, updateProfile, profile ,editForm, setEditForm }: GeneralInfoProps) {

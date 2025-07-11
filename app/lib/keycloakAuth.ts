@@ -16,7 +16,7 @@ export const KeycloakAuthService = {
    * Cierra sesión tanto en Keycloak como en NextAuth
    * @param session La sesión actual con los tokens necesarios
    */
-  logout: async (session: any) => {
+  logout: async (session: { idToken?: string }) => {
     try {
       // Configuración de Keycloak
       const KEYCLOAK_URL = process.env.NEXT_PUBLIC_KEYCLOAK_URL;
@@ -40,9 +40,9 @@ export const KeycloakAuthService = {
         client_id: clientId,
       });
 
-      // Si hay un secreto de cliente, añadirlo
+      // Si hay un secreto de cliente, añadirlo correctamente
       if (clientSecret) {
-        (logoutData as any).client_secret = clientSecret;
+        logoutData.append('client_secret', clientSecret);
       }
 
       // Realizar solicitud POST de logout

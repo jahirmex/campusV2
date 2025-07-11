@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChevronLeft, ChevronRight, Clock, Users, Star, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Users } from 'lucide-react';
 
 const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL || 'https://devcontrolescolar.plai.mx';
 const API_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
@@ -43,7 +43,7 @@ const CoursesCarousel = () => {
         });
         const data = await res.json();
         setCourses(data.data || []);
-      } catch (error) {
+      } catch {
         setCourses([]);
       } finally {
         setLoading(false);
@@ -68,7 +68,7 @@ const CoursesCarousel = () => {
     if (!isAutoPlaying || courses.length === 0) return;
     const interval = setInterval(nextSlide, 5000);
     return () => clearInterval(interval);
-  }, [isAutoPlaying, courses.length]);
+  }, [isAutoPlaying, courses.length, nextSlide]);
 
   const handleMouseEnter = () => setIsAutoPlaying(false);
   const handleMouseLeave = () => setIsAutoPlaying(true);
@@ -167,12 +167,12 @@ const CoursesCarousel = () => {
       </div>
       {/* Indicadores de páginas */}
       <div className="flex justify-center space-x-1 mt-3">
-        {courses.map((_, index) => (
+        {courses.map((_, idx) => (
           <button
-            key={index}
-            onClick={() => goToSlide(index)}
+            key={idx}
+            onClick={() => goToSlide(idx)}
             className={`h-1.5 rounded-full transition-all duration-200 ${
-              index === currentSlide 
+              idx === currentSlide 
                 ? 'w-6 bg-blue-600' 
                 : 'w-1.5 bg-gray-300 hover:bg-gray-400'
             }`}

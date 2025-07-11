@@ -383,17 +383,32 @@ const ExampleCalendar = () => {
         );
         const directusData = await directusRes.json();
         const idMoodleArr = (directusData.data || [])
-          .map((item: any) => item.curso_id?.Titulo?.id_moodle)
-          .filter((id: any) => !!id);
+          .map((item: { curso_id?: { Titulo?: { id_moodle?: string } } }) => item.curso_id?.Titulo?.id_moodle)
+          .filter((id: string | undefined) => !!id);
         const courseNames = (directusData.data || [])
-          .map((item: any) => ({ id: item.curso_id?.Titulo?.id_moodle, name: item.curso_id?.Titulo?.titulo }));
+          .map((item: { curso_id?: { Titulo?: { id_moodle?: string; titulo?: string } } }) => ({ id: item.curso_id?.Titulo?.id_moodle, name: item.curso_id?.Titulo?.titulo }));
         // 2. Consultar Moodle para obtener eventos de todos los cursos
-        let allEvents: any[] = [];
+        let allEvents: {
+          id?: number;
+          name?: string;
+          courseid?: string;
+          timestart?: number;
+          timeduration?: number;
+          location?: string;
+          eventtype?: string;
+        }[] = [];
         for (const id of idMoodleArr) {
           const moodleRes = await fetch(`${MOODLE_URL}/webservice/rest/server.php?wstoken=${MOODLE_TOKEN}&wsfunction=core_calendar_get_calendar_monthly_view&moodlewsrestformat=json&courseid=${id}&year=${new Date().getFullYear()}&month=${new Date().getMonth() + 1}`);
           const moodleData = await moodleRes.json();
           if (moodleData.events && Array.isArray(moodleData.events)) {
-            allEvents = allEvents.concat(moodleData.events.map((ev: any) => ({ ...ev, courseid: id })));
+            allEvents = allEvents.concat(moodleData.events.map((ev: {
+              id?: number;
+              name?: string;
+              timestart?: number;
+              timeduration?: number;
+              location?: string;
+              eventtype?: string;
+            }) => ({ ...ev, courseid: id })));
           }
         }
         // 3. Mapear los eventos a la estructura de Activity
@@ -402,26 +417,31 @@ const ExampleCalendar = () => {
         courseNames.forEach((c: { id: string; name: string }, idx: number) => {
           if (c.id) courseColorMap[c.id] = colorPalette[idx % colorPalette.length];
         });
-        setCourses(courseNames.filter((c: { id: string }) => c.id).map((c: { id: string; name: string }, idx: number) => ({ id: c.id, name: c.name, color: courseColorMap[c.id] })));
+        setCourses(courseNames.filter((c: { id: string }) => c.id).map((c: { id: string; name: string }) => ({ id: c.id, name: c.name, color: courseColorMap[c.id] })));
         setActivities(
-          allEvents.map((ev, idx) => {
-            const start = new Date(ev.timestart * 1000);
-            const end = new Date((ev.timestart + (ev.timeduration || 3600)) * 1000);
+          allEvents.map((ev) => {
+            const start = new Date((ev.timestart ?? 0) * 1000);
+            const end = new Date(((ev.timestart ?? 0) + (ev.timeduration ?? 3600)) * 1000);
+            // Validar tipo permitido
+            const allowedTypes = ['class', 'assignment', 'exam', 'project'] as const;
+            const eventType = allowedTypes.includes(ev.eventtype as any)
+              ? (ev.eventtype as Activity['type'])
+              : 'project';
             return {
-              id: ev.id?.toString() || idx.toString(),
-              title: ev.name,
+              id: ev.id?.toString() || '',
+              title: ev.name || '',
               courseId: ev.courseid?.toString() || '',
               courseName: courseNames.find((c: { id: string }) => c.id?.toString() === ev.courseid?.toString())?.name || '',
               date: start,
               startTime: start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               endTime: end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
               location: ev.location || '',
-              type: ev.eventtype || 'event',
-              color: courseColorMap[ev.courseid?.toString()] || '#3B82F6',
+              type: eventType,
+              color: typeof courseColorMap[ev.courseid?.toString() || ''] === 'string' ? courseColorMap[ev.courseid?.toString() || ''] : '#3B82F6',
             };
           })
         );
-      } catch (e) {
+      } catch {
         setActivities([]);
         setCourses([]);
       } finally {

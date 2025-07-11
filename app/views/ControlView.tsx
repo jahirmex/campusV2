@@ -5,7 +5,6 @@ import { GiGraduateCap } from 'react-icons/gi';
 import { SlBadge } from "react-icons/sl";
 import { FaBookOpen, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import {Book} from 'lucide-react';
-import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { Toaster, toast } from 'sonner';
 
@@ -13,14 +12,43 @@ import { Toaster, toast } from 'sonner';
 
 type ActiveSection = 'Courses' | 'Notes';
 
+interface CompletedCourse {
+  usuario_id: {
+    nombres?: string;
+    apellido_paterno?: string;
+    apellido_materno?: string;
+    matricula?: string;
+  };
+  curso_id: {
+    Titulo?: {
+      titulo?: string;
+      codigo?: string;
+      fecha_inicio?: string;
+      fecha_fin?: string;
+    };
+    eje_tematico?: string;
+    modalidad?: string;
+    total_de_horas?: number;
+    plantilla_de_certificado?: unknown;
+  };
+}
+
+interface UserGrade {
+  calificacion_total?: number;
+  estatus_de_evaluacion?: string;
+  curso_id?: {
+    Titulo?: {
+      titulo_corto?: string;
+    };
+  };
+}
+
 export default function UserProfile() {
   const { data: session } = useSession();
   const [activeSection, setActiveSection] = useState<ActiveSection>('Courses');
-  const [currentPage, setCurrentPage] = useState(1);
   const [coursesCurrentPage, setCoursesCurrentPage] = useState(1);
-  const [completedCourses, setCompletedCourses] = useState<any[]>([]);
-  const [userGrades, setUserGrades] = useState<any[]>([]);
-  const coursesPerPage = 5;
+  const [completedCourses, setCompletedCourses] = useState<CompletedCourse[]>([]);
+  const [userGrades, setUserGrades] = useState<UserGrade[]>([]);
   const completedCoursesPerPage = 9;
 
   // Fetch para cursos terminados
@@ -38,7 +66,7 @@ export default function UserProfile() {
         });
         const data = await res.json();
         setCompletedCourses(data.data || []);
-      } catch (e) {
+      } catch {
         setCompletedCourses([]);
       }
     };
@@ -61,19 +89,15 @@ export default function UserProfile() {
         });
         const data = await res.json();
         setUserGrades(data.data || []);
-      } catch (e) {
+      } catch {
         setUserGrades([]);
       }
     };
     fetchGrades();
   }, [session]);
 
-  const handleClick = () => {
-    alert('se genera el certificado en nuestro backend y demas cosas ; )');
-  };
-
   // Función para descargar/generar certificado
-  const handleCertificado = async (curso: any) => {
+  const handleCertificado = async (curso: CompletedCourse) => {
     const backendUrl = process.env.NEXT_PUBLIC_BACKEND_URL;
     // Mostrar toast de carga
     const toastId = toast.loading('Generando certificado...');
@@ -103,7 +127,7 @@ export default function UserProfile() {
         window.URL.revokeObjectURL(pdfUrl);
       }, 100);
       toast.success('Certificado generado correctamente.', { id: toastId });
-    } catch (e) {
+    } catch {
       toast.error('Error al generar el certificado. Por favor intente más tarde.', { id: toastId });
     }
   };
@@ -131,8 +155,8 @@ export default function UserProfile() {
 
   // Filtrado de calificaciones
   const filteredUserGrades = userGrades.filter(item => {
-    const statusMatch = gradeStatusFilter ? (item.estatus_de_evaluacion || '').toLowerCase() === gradeStatusFilter : true;
-    const titleMatch = gradeTitleFilter ? (item.curso_id?.Titulo?.titulo_corto || '').toLowerCase().includes(gradeTitleFilter.toLowerCase()) : true;
+    const statusMatch = gradeStatusFilter ? (item.estatus_de_evaluacion ?? '').toLowerCase() === gradeStatusFilter : true;
+    const titleMatch = gradeTitleFilter ? (item.curso_id?.Titulo?.titulo_corto ?? '').toLowerCase().includes(gradeTitleFilter.toLowerCase()) : true;
     return statusMatch && titleMatch;
   });
 
@@ -202,11 +226,11 @@ export default function UserProfile() {
                       <FaBookOpen style={{ color: '#667eea' }} size={16} className="sm:w-5 sm:h-5" />
                     </div>
                     <h3 className="font-semibold text-gray-700 text-sm sm:text-base min-w-0">
-                      {item.curso_id?.eje_tematico || 'Sin eje temático'}
+                      {item.curso_id?.eje_tematico ?? 'Sin eje temático'}
                     </h3>
                   </div>
                   <p className="text-gray-800 font-medium text-base sm:text-lg break-words">
-                    {item.curso_id?.Titulo?.titulo || 'Sin título'}
+                    {item.curso_id?.Titulo?.titulo ?? 'Sin título'}
                   </p>
                   <button
                     className="w-full bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 mt-2 rounded transition-colors duration-200"
@@ -317,27 +341,27 @@ export default function UserProfile() {
             <div className="space-y-4">
               {filteredUserGrades.length === 0 && <div className="text-gray-500">No hay calificaciones registradas.</div>}
               {filteredUserGrades.map((item, idx) => {
-                const status = (item.estatus_de_evaluacion || '').toLowerCase();
+                const status = (item.estatus_de_evaluacion ?? '').toLowerCase();
                 const badgeColor = status === 'aprobado' ? 'bg-green-100 text-green-800 border-green-300' : 'bg-red-100 text-red-800 border-red-300';
                 return (
                   <div key={idx} className="bg-white rounded-xl shadow p-4 flex flex-col gap-2">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div>
                         <div className="font-semibold text-lg text-gray-800">
-                          {item.curso_id?.Titulo?.titulo_corto || 'Sin título'}
+                          {item.curso_id?.Titulo?.titulo_corto ?? 'Sin título'}
                         </div>
                       </div>
                       <div className="hidden sm:flex flex-col items-end text-right">
-                        <div className="text-2xl font-bold text-purple-600">{item.calificacion_total ?? '--'}</div>
+                        <div className="text-2xl font-bold text-purple-600">{item.calificacion_total !== undefined ? item.calificacion_total : '--'}</div>
                         <div className="text-xs text-gray-400">Calificación total</div>
-                        <span className={`inline-block border px-2 py-0.5 rounded text-xs font-semibold mt-2 ${badgeColor}`}>Estatus: {item.estatus_de_evaluacion || 'Sin estatus'}</span>
+                        <span className={`inline-block border px-2 py-0.5 rounded text-xs font-semibold mt-2 ${badgeColor}`}>Estatus: {item.estatus_de_evaluacion ?? 'Sin estatus'}</span>
                       </div>
                     </div>
                     {/* Mobile: badge izq, calificación der, ambos en el mismo renglón */}
                     <div className="flex sm:hidden flex-row justify-between items-end mt-2">
-                      <span className={`inline-block border px-2 py-0.5 rounded text-xs font-semibold ${badgeColor}`}>Estatus: {item.estatus_de_evaluacion || 'Sin estatus'}</span>
+                      <span className={`inline-block border px-2 py-0.5 rounded text-xs font-semibold ${badgeColor}`}>Estatus: {item.estatus_de_evaluacion ?? 'Sin estatus'}</span>
                       <div className="text-right">
-                        <div className="text-2xl font-bold text-purple-600">{item.calificacion_total ?? '--'}</div>
+                        <div className="text-2xl font-bold text-purple-600">{item.calificacion_total !== undefined ? item.calificacion_total : '--'}</div>
                         <div className="text-xs text-gray-400">Calificación total</div>
                       </div>
                     </div>

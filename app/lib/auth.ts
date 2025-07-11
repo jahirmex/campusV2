@@ -1,5 +1,6 @@
 import NextAuth from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
+import type { Session, Account } from "next-auth";
 
 export const authOptions = {
   providers: [
@@ -18,11 +19,11 @@ export const authOptions = {
   ],
   callbacks: {
 
-    async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
+    async redirect({ baseUrl }: { baseUrl: string }) {
       return baseUrl;
     },
     // Modificamos el callback de JWT para guardar todos los tokens
-    async jwt({ token, account, user }: { token: any; account?: any; user?: any }) {
+    async jwt({ token, account }: { token: any; account?: Account | null }) {
       // Si es un nuevo inicio de sesión, guardar todos los tokens
       if (account) {
         return {
@@ -40,11 +41,11 @@ export const authOptions = {
     },
 
     // Pasar los tokens a la sesión
-    async session({ session, token }: { session: any; token: any }) {
-      // Añadir tokens a la sesión
-      session.accessToken = token.accessToken;
-      session.idToken = token.idToken;
-      session.refreshToken = token.refreshToken;
+    async session({ session, token }: { session: Session; token: any }) {
+      // Añadir tokens a la sesión usando type assertion
+      (session as any).accessToken = token.accessToken;
+      (session as any).idToken = token.idToken;
+      (session as any).refreshToken = token.refreshToken;
       
       return session;
     },
@@ -52,7 +53,7 @@ export const authOptions = {
   
   // Configuraciones adicionales para manejar tokens
   events: {
-    async signOut(message: any) {
+    async signOut(message: unknown) {
       console.log('Logout event', message);
     },
   },

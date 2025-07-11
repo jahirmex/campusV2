@@ -20,7 +20,7 @@ interface ExtraInfoProps {
   profile: UserProfile | null;
   editForm: UserProfile;
   setEditForm: (form: UserProfile) => void;
-  ref?: React.Ref<any>;
+  ref?: React.Ref<HTMLElement>;
 }
 
 export default function ExtraInfo({ isEditing, profile ,editForm, setEditForm }: ExtraInfoProps) {

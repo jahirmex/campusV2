@@ -110,7 +110,7 @@ export default function CourseList() {
         );
         const data = await res.json();
         setCourses(data.data || []);
-      } catch (error) {
+      } catch {
         setCourses([]);
       } finally {
         setLoading(false);

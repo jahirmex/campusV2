@@ -1,6 +1,6 @@
 'use client';
 
-import { Home, BookOpen, LayoutDashboard, Map, Users, HelpCircle, BriefcaseBusiness, X } from 'lucide-react';
+import { Home, BookOpen, LayoutDashboard, Map, Users, HelpCircle, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import Logo from '../../../public/images/LogoPLAi.png';

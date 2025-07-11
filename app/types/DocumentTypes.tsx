@@ -25,7 +25,7 @@ const documentFieldMapping: Record<DocumentType, { field: string; isArray: boole
   'titulo_otros': { field: 'titulo_profesional_de_otros_grados', isArray: true },
 };
 
-function calcularPorcentajeLlenado(json: Record<string, any>) {
+function calcularPorcentajeLlenado(json: Record<string, unknown>) {
   // Campos que ya vienen con valores por defecto (no cuentan como vacíos)
   const camposConDefecto = ['genero', 'pais'];
   

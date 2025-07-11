@@ -3,14 +3,14 @@ import { Header } from './components/Header';
 import { LoginCard } from './components/LoginCard';
 import { Footer } from './components/Footer';
 import Image from 'next/image';
-import { getServerSession } from 'next-auth';
+// import { getServerSession } from 'next-auth';
 import { redirect } from 'next/navigation';
-import { authOptions } from './lib/auth';
+// import { authOptions } from './lib/auth';
 import { useSession } from 'next-auth/react';
 
 export default function Home() {
   // const session = await getServerSession(authOptions);
-  const { data: session, status } = useSession();
+  const { data: session } = useSession();
 
   if (session) {
     redirect('/home');

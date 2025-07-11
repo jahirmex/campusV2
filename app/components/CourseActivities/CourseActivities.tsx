@@ -11,7 +11,16 @@ interface Actividad {
   nombre: string;
   vencimiento: string;
   completada: boolean;
-  cmid?: number; // Nuevo campo para el id del módulo de la actividad
+  cmid?: number;
+}
+
+// Tipo para los objetos de Moodle
+interface MoodleAssignment {
+  id: number;
+  name: string;
+  duedate?: number;
+  submission?: { status: string };
+  cmid?: number;
 }
 
 interface Titulo {
@@ -175,12 +184,12 @@ export default function CourseList() {
           const moodleData = await moodleRes.json();
           // Mapear las asignaciones a cada curso
           if (moodleData.courses && Array.isArray(moodleData.courses)) {
-            moodleData.courses.forEach((course: { id: string; assignments: any[] }) => {
-              assignmentsByCourse[course.id] = (course.assignments || []).map((a: any) => ({
+            moodleData.courses.forEach((course: { id: string; assignments: MoodleAssignment[] }) => {
+              assignmentsByCourse[course.id] = (course.assignments || []).map((a: MoodleAssignment) => ({
                 id: a.id,
                 nombre: a.name,
                 vencimiento: a.duedate ? new Date(a.duedate * 1000).toISOString() : '',
-                completada: a.submission && a.submission.status === 'submitted',
+                completada: a.submission ? a.submission.status === 'submitted' : false,
                 cmid: a.cmid
               }));
             });

@@ -1,8 +1,22 @@
 import React, { useState, useEffect } from 'react';
-import { MapPin, Users, Clock, Wifi, Monitor, Mic, ChevronLeft, ChevronRight, Calendar, Settings } from 'lucide-react';
+import { MapPin, Users, Clock, Monitor, ChevronLeft, ChevronRight } from 'lucide-react';
+import Image from 'next/image';
+
+// Interfaz para tipar los espacios
+interface Space {
+  id: number;
+  name: string;
+  description: string;
+  capacity: number;
+  schedule: string;
+  theme: string;
+  icon: React.ReactNode;
+  imageUrl?: string;
+  type?: string;
+}
 
 // Componente individual de tarjeta de espacio físico
-const SpaceCard = ({ space }: { space: any }) => {
+const SpaceCard: React.FC<{ space: Space }> = ({ space }) => {
   const getBackgroundGradient = (theme: string) => {
     const gradients: Record<string, string> = {
       purple: 'bg-gradient-to-br from-purple-600 to-pink-600',
@@ -25,10 +39,11 @@ const SpaceCard = ({ space }: { space: any }) => {
         <div className="text-white">
         </div>
         {space.imageUrl && (
-          <img 
+          <Image 
             src={space.imageUrl} 
             alt={space.name}
-            className="w-full h-full object-cover"
+            layout="fill"
+            objectFit="cover"
           />
         )}
       </div>
@@ -167,7 +182,7 @@ const SpacesGrid = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(8);
   const [filterType, setFilterType] = useState('todos');
-  const [spaces, setSpaces] = useState<any[]>([]);
+  const [spaces, setSpaces] = useState<Space[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -181,7 +196,7 @@ const SpacesGrid = () => {
         });
         const data = await res.json();
         // Mapear los datos para que sean compatibles con SpaceCard
-        const mapped = (data.data || []).map((item: any) => ({
+        const mapped = (data.data || []).map((item: Record<string, any>) => ({
           id: item.id,
           name: item.Nombre,
           description: item.Descripcion,
@@ -192,9 +207,10 @@ const SpacesGrid = () => {
           imageUrl: item.Imagen_Espacio?.filename_disk
             ? `${API_URL}/assets/${item.Imagen_Espacio.filename_disk}`
             : undefined,
+          type: item.Tipo || undefined,
         }));
         setSpaces(mapped);
-      } catch (e) {
+      } catch {
         setSpaces([]);
       } finally {
         setLoading(false);

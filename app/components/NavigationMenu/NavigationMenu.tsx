@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, BookOpen, LayoutDashboard, Map, Users, BriefcaseBusiness,HelpCircle} from 'lucide-react';
+import { Home, BookOpen, LayoutDashboard, Map, Users,HelpCircle} from 'lucide-react';
  
 const NavigationMenu = () => {
   const menuItems = [
