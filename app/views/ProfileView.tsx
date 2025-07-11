@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, RefObject, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSession, signIn } from 'next-auth/react';
 import Tabs from '../components/PerfilSection/NavigationTabs/Tabs';
 import GeneralInfo from '../components/PerfilSection/GeneralInfo/GeneralInfo';
@@ -84,7 +84,65 @@ export default function Profile() {
     'Authorization': `Bearer ${DIRECTUS_TOKEN}`
   });
 
-  // Move function declarations above useEffect to avoid initialization error
+
+  // Move loadUserExpediente above useCallback hooks to avoid 'used before declaration' error
+  const loadUserExpediente = async (
+    userId: string, // Cambié a string para consistencia
+    setExpediente: (expediente: Expediente) => void
+  ) => {
+    try {
+      const response = await fetch(
+        `${DIRECTUS_URL}/items/Expediente?filter[usuario_id][_eq]=${userId}`,
+        { headers: getHeaders() }
+      );
+
+      if (!response.ok) {
+        throw new Error('Error al cargar el expediente');
+      }
+
+      const data: DirectusResponse<Expediente[]> = await response.json();
+
+      if (data.data && data.data.length > 0) {
+        setExpediente(data.data[0]);
+      } else {
+        // Crear un expediente vacío si no existe
+        const newExpediente: Omit<Expediente, 'id'> = {
+          usuario_id: parseInt(userId), // Convertir a número aquí
+          acta_de_nacimiento: null,
+          curp: null,
+          tipo_de_expediente: null,
+          curriculum_vitae: null,
+          comprobante_de_pertenencia_laboral: null,
+          comprobante_de_domicilio: null,
+          carta_compromiso: null,
+          // Estos campos deben ser arrays vacíos, no null
+          identificacion_oficial: [],
+          cedula_profesional_federal: [],
+          cedula_profesional_estatal: [],
+          titulo_profesional_de_licenciatura: [],
+          titulo_profesional_de_otros_grados: []
+        };
+
+        const createResponse = await fetch(`${DIRECTUS_URL}/items/Expediente`, {
+          method: 'POST',
+          headers: getHeaders(),
+          body: JSON.stringify(newExpediente)
+        });
+
+        if (!createResponse.ok) {
+          throw new Error('Error al crear el expediente');
+        }
+
+        const createData: DirectusResponse<Expediente> = await createResponse.json();
+        setExpediente(createData.data);
+      }
+    } catch (error) {
+      console.error('Error loading expediente:', error);
+      // Mostrar mensaje de error más amigable
+      alert('Error al cargar el expediente. Por favor, intenta de nuevo.');
+    }
+  };
+
   const createUserProfile = useCallback(async () => {
     if (!session?.user) return;
 
@@ -167,7 +225,7 @@ export default function Profile() {
     } finally {
       setIsLoading(false);
     }
-  }, [session, createUserProfile]);
+  }, [session, createUserProfile, loadUserExpediente]);
 
   // Load data on mount
   useEffect(() => {
@@ -228,63 +286,6 @@ export default function Profile() {
 const [uploading, setUploading] = useState<{[key: string]: boolean}>({});
 
 
-// Función corregida para cargar expediente del usuario
-const loadUserExpediente = async (
-  userId: string, // Cambié a string para consistencia
-  setExpediente: (expediente: Expediente) => void
-) => {
-  try {
-    const response = await fetch(
-      `${DIRECTUS_URL}/items/Expediente?filter[usuario_id][_eq]=${userId}`,
-      { headers: getHeaders() }
-    );
-
-    if (!response.ok) {
-      throw new Error('Error al cargar el expediente');
-    }
-
-    const data: DirectusResponse<Expediente[]> = await response.json();
-    
-    if (data.data && data.data.length > 0) {
-      setExpediente(data.data[0]);
-    } else {
-      // Crear un expediente vacío si no existe
-      const newExpediente: Omit<Expediente, 'id'> = {
-        usuario_id: parseInt(userId), // Convertir a número aquí
-        acta_de_nacimiento: null,
-        curp: null,
-        tipo_de_expediente: null,
-        curriculum_vitae: null,
-        comprobante_de_pertenencia_laboral: null,
-        comprobante_de_domicilio: null,
-        carta_compromiso: null,
-        // Estos campos deben ser arrays vacíos, no null
-        identificacion_oficial: [],
-        cedula_profesional_federal: [],
-        cedula_profesional_estatal: [],
-        titulo_profesional_de_licenciatura: [],
-        titulo_profesional_de_otros_grados: []
-      };
-      
-      const createResponse = await fetch(`${DIRECTUS_URL}/items/Expediente`, {
-        method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify(newExpediente)
-      });
-
-      if (!createResponse.ok) {
-        throw new Error('Error al crear el expediente');
-      }
-      
-      const createData: DirectusResponse<Expediente> = await createResponse.json();
-      setExpediente(createData.data);
-    }
-  } catch (error) {
-    console.error('Error loading expediente:', error);
-    // Mostrar mensaje de error más amigable
-    alert('Error al cargar el expediente. Por favor, intenta de nuevo.');
-  }
-};
 
 // Función corregida para subir archivos
 const handleUploadFile = async (file: File, documentKey: string, side?: 'front' | 'back') => {
@@ -327,7 +328,7 @@ const handleUploadFile = async (file: File, documentKey: string, side?: 'front' 
       throw new Error(`No se encontró mapeo para el documento: ${documentKey}`);
     }
     
-    let updateData: Record<string, unknown> = {};
+    const updateData: Record<string, unknown> = {};
     
     if (mapping.isArray) {
       const currentFiles = getFiles(documentKey);
@@ -406,7 +407,7 @@ const handleDeleteDocument = async (documentKey: string, side?: 'front' | 'back'
       throw new Error(`No se encontró mapeo para el documento: ${documentKey}`);
     }
     
-    let updateData: Record<string, unknown> = {};
+    const updateData: Record<string, unknown> = {};
     
     if (mapping.isArray) {
       const currentFiles = getFiles(documentKey);

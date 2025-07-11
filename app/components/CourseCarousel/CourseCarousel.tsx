@@ -102,7 +102,7 @@ const CoursesCarousel = () => {
           className="flex transition-transform duration-500 ease-in-out"
           style={{ transform: `translateX(-${currentSlide * 100}%)` }}
         >
-          {courses.map((course, index) => {
+          {courses.map((course, _index) => {
             // Construir la URL de la imagen si existe filename_disk
             const imageUrl = course.imagen_curso?.filename_disk
               ? `${API_URL}/assets/${course.imagen_curso.filename_disk}`

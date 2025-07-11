@@ -22,7 +22,6 @@ interface Inscripcion {
 
 const API_URL = process.env.NEXT_PUBLIC_DIRECTUS_URL || 'https://devcontrolescolar.plai.mx';
 const API_TOKEN = process.env.NEXT_PUBLIC_DIRECTUS_TOKEN;
-const MOODLE_URL = process.env.NEXT_PUBLIC_MOODLE_URL || '';
 
 // Componente individual de tarjeta de curso
 interface CourseCardProps {

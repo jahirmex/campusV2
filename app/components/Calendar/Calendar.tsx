@@ -422,10 +422,13 @@ const ExampleCalendar = () => {
           allEvents.map((ev) => {
             const start = new Date((ev.timestart ?? 0) * 1000);
             const end = new Date(((ev.timestart ?? 0) + (ev.timeduration ?? 3600)) * 1000);
-            // Validar tipo permitido
+            // Validar tipo permitido sin usar 'any'
             const allowedTypes = ['class', 'assignment', 'exam', 'project'] as const;
-            const eventType = allowedTypes.includes(ev.eventtype as any)
-              ? (ev.eventtype as Activity['type'])
+            type AllowedType = typeof allowedTypes[number];
+            const isAllowedType = (type: unknown): type is AllowedType =>
+              typeof type === 'string' && allowedTypes.includes(type as AllowedType);
+            const eventType: Activity['type'] = isAllowedType(ev.eventtype)
+              ? ev.eventtype as AllowedType
               : 'project';
             return {
               id: ev.id?.toString() || '',

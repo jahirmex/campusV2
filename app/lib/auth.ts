@@ -2,6 +2,22 @@ import NextAuth from "next-auth";
 import KeycloakProvider from "next-auth/providers/keycloak";
 import type { Session, Account } from "next-auth";
 
+// Custom token type for Keycloak
+interface TokenWithKeycloak {
+  accessToken?: string;
+  idToken?: string;
+  refreshToken?: string;
+  expiresAt?: number;
+  [key: string]: unknown;
+}
+
+// Extend Session type to include Keycloak tokens
+interface SessionWithKeycloak extends Session {
+  accessToken?: string;
+  idToken?: string;
+  refreshToken?: string;
+}
+
 export const authOptions = {
   providers: [
     KeycloakProvider({
@@ -23,7 +39,7 @@ export const authOptions = {
       return baseUrl;
     },
     // Modificamos el callback de JWT para guardar todos los tokens
-    async jwt({ token, account }: { token: any; account?: Account | null }) {
+    async jwt({ token, account }: { token: TokenWithKeycloak; account?: Account | null }) {
       // Si es un nuevo inicio de sesión, guardar todos los tokens
       if (account) {
         return {
@@ -41,12 +57,10 @@ export const authOptions = {
     },
 
     // Pasar los tokens a la sesión
-    async session({ session, token }: { session: Session; token: any }) {
-      // Añadir tokens a la sesión usando type assertion
-      (session as any).accessToken = token.accessToken;
-      (session as any).idToken = token.idToken;
-      (session as any).refreshToken = token.refreshToken;
-      
+    async session({ session, token }: { session: SessionWithKeycloak; token: TokenWithKeycloak }) {
+      session.accessToken = token.accessToken;
+      session.idToken = token.idToken;
+      session.refreshToken = token.refreshToken;
       return session;
     },
   },

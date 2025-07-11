@@ -195,8 +195,19 @@ const SpacesGrid = () => {
           headers: { 'Authorization': `Bearer ${API_TOKEN}` }
         });
         const data = await res.json();
+        // Definir tipo para los items de la API
+        interface ApiSpaceItem {
+          id: number;
+          Nombre: string;
+          Descripcion: string;
+          Capacidad: number;
+          Horario: string;
+          Tema?: string;
+          Imagen_Espacio?: { filename_disk?: string };
+          Tipo?: string;
+        }
         // Mapear los datos para que sean compatibles con SpaceCard
-        const mapped = (data.data || []).map((item: Record<string, any>) => ({
+        const mapped = (data.data || []).map((item: ApiSpaceItem) => ({
           id: item.id,
           name: item.Nombre,
           description: item.Descripcion,
