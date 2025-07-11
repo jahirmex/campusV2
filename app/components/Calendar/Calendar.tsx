@@ -70,8 +70,7 @@ const HybridCalendar: React.FC<CalendarProps> = ({
     
     // Primer día del mes
     const firstDay = new Date(year, month, 1);
-    // Último día del mes
-    const lastDay = new Date(year, month + 1, 0);
+    // Último día del mes (no se usa, solo para referencia)
     
     // Primer domingo de la vista (puede ser del mes anterior)
     const start = new Date(firstDay);
@@ -253,12 +252,9 @@ const HybridCalendar: React.FC<CalendarProps> = ({
         {dates.map((date, index) => {
           const dayActivities = getActivitiesForDate(date);
           const isWeekView = viewMode === 'week';
-          const shouldShowDate = isWeekView || index >= 7; // En vista mensual, omitir la primera fila de headers
-          
+          const shouldShowDate = isWeekView || index >= 7;
           if (!shouldShowDate) return null;
-          
           const adjustedIndex = isWeekView ? index : index - 7;
-          
           return (
             <div
               key={index}
@@ -267,8 +263,8 @@ const HybridCalendar: React.FC<CalendarProps> = ({
               } p-2 border-r border-t border-gray-200 ${
                 (adjustedIndex + 1) % 7 === 0 ? 'border-r-0' : ''
               } ${
-                isToday(date) 
-                  ? 'bg-blue-50' 
+                isToday(date)
+                  ? 'bg-blue-50'
                   : viewMode === 'month' && !isCurrentMonth(date)
                   ? 'bg-gray-50'
                   : 'bg-white'
@@ -290,7 +286,6 @@ const HybridCalendar: React.FC<CalendarProps> = ({
                   </span>
                 </div>
               )}
-              
               {/* Número del día para vista semanal */}
               {viewMode === 'week' && (
                 <div className="mb-2">
@@ -305,17 +300,16 @@ const HybridCalendar: React.FC<CalendarProps> = ({
                   </span>
                 </div>
               )}
-
               {/* Actividades */}
               <div className="space-y-1">
-                {dayActivities.slice(0, viewMode === 'week' ? 10 : 3).map((activity) => (
+                {dayActivities.slice(0, isWeekView ? 10 : 3).map((activity) => (
                   <div
                     key={activity.id}
                     onClick={() => handleActivityClick(activity)}
                     className="cursor-pointer group"
                   >
                     <div
-                      className={`text-xs p-${viewMode === 'week' ? '2' : '1'} rounded-md shadow-sm border-l-3 hover:shadow-md transition-shadow`}
+                      className={`text-xs p-${isWeekView ? '2' : '1'} rounded-md shadow-sm border-l-3 hover:shadow-md transition-shadow`}
                       style={{
                         borderLeftColor: getCourseColor(activity.courseId),
                         backgroundColor: `${getCourseColor(activity.courseId)}10`
@@ -324,7 +318,7 @@ const HybridCalendar: React.FC<CalendarProps> = ({
                       <div className="font-medium text-gray-800 truncate">
                         {activity.title}
                       </div>
-                      {viewMode === 'week' && (
+                      {isWeekView && (
                         <>
                           <div className="text-gray-600 text-xs mt-1">
                             {activity.courseName}
@@ -341,7 +335,7 @@ const HybridCalendar: React.FC<CalendarProps> = ({
                           )}
                         </>
                       )}
-                      {viewMode === 'month' && (
+                      {!isWeekView && (
                         <div className="text-gray-500 text-xs">
                           {activity.startTime}
                         </div>
@@ -349,9 +343,9 @@ const HybridCalendar: React.FC<CalendarProps> = ({
                     </div>
                   </div>
                 ))}
-                {dayActivities.length > (viewMode === 'week' ? 10 : 3) && (
+                {dayActivities.length > (isWeekView ? 10 : 3) && (
                   <div className="text-xs text-gray-500 text-center py-1">
-                    +{dayActivities.length - (viewMode === 'week' ? 10 : 3)} más
+                    +{dayActivities.length - (isWeekView ? 10 : 3)} más
                   </div>
                 )}
               </div>

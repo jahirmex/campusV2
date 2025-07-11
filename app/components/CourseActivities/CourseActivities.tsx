@@ -45,10 +45,6 @@ interface CourseItemProps {
 }
 
 function CourseItem({ course, isExpanded, onToggleExpand }: CourseItemProps) {
-  const moodleLink = course.idMoodle
-    ? `${MOODLE_URL}/course/view.php?id=${course.idMoodle}`
-    : '#';
-
   return (
     <div className="border-b border-gray-200 last:border-b-0">
       {/* Header del curso */}
@@ -90,7 +86,7 @@ function CourseItem({ course, isExpanded, onToggleExpand }: CourseItemProps) {
             </div>
             <div className="space-y-2">
               {course.actividades && course.actividades.length > 0 ? (
-                course.actividades.map((actividad) => (
+                course.actividades.map((actividad: Actividad) => (
                   <div key={actividad.id} className="flex items-center py-2 text-sm">
                     <div className="w-1/2 min-w-0">
                       <span className={`${actividad.completada ? 'text-gray-500 line-through' : 'text-gray-900'}`}>
@@ -164,7 +160,7 @@ export default function CourseList() {
         // 3. Consultar la API de Moodle para obtener las actividades (asignaciones)
         const MOODLE_TOKEN = process.env.NEXT_PUBLIC_MOODLE_TOKEN;
         const MOODLE_URL = process.env.NEXT_PUBLIC_MOODLE_URL;
-        let assignmentsByCourse: Record<string, Actividad[]> = {};
+        const assignmentsByCourse: Record<string, Actividad[]> = {};
         if (moodleIds.length > 0) {
           const formData = new URLSearchParams();
           formData.append('wstoken', MOODLE_TOKEN || '');
@@ -179,13 +175,13 @@ export default function CourseList() {
           const moodleData = await moodleRes.json();
           // Mapear las asignaciones a cada curso
           if (moodleData.courses && Array.isArray(moodleData.courses)) {
-            moodleData.courses.forEach((course: any) => {
+            moodleData.courses.forEach((course: { id: string; assignments: any[] }) => {
               assignmentsByCourse[course.id] = (course.assignments || []).map((a: any) => ({
                 id: a.id,
                 nombre: a.name,
                 vencimiento: a.duedate ? new Date(a.duedate * 1000).toISOString() : '',
                 completada: a.submission && a.submission.status === 'submitted',
-                cmid: a.cmid // Nuevo campo para el enlace directo a la actividad
+                cmid: a.cmid
               }));
             });
           }
@@ -199,7 +195,7 @@ export default function CourseList() {
           };
         });
         setCourses(coursesWithActivities);
-      } catch (error) {
+      } catch {
         setCourses([]);
       } finally {
         setLoading(false);
