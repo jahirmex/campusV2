@@ -36,7 +36,7 @@ const CoursesCarousel = () => {
     const fetchCourses = async () => {
       setLoading(true);
       try {
-        const res = await fetch(`${API_URL}/items/cursos?fields=*,imagen_curso.filename_disk,Titulo.*,tutores.Tutores_id.*`, {
+        const res = await fetch(`${API_URL}/items/cursos?fields=*,imagen_curso.filename_disk,Titulo.*,tutores.Tutores_id.*&limit=8&sort=-date_created`, {
           headers: {
             'Authorization': `Bearer ${API_TOKEN}`
           }

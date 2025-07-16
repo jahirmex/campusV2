@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useSession, signIn } from 'next-auth/react';
 import Tabs from '../components/PerfilSection/NavigationTabs/Tabs';
 import GeneralInfo from '../components/PerfilSection/GeneralInfo/GeneralInfo';
@@ -62,8 +62,7 @@ export default function Profile() {
   });
 
   // Add ref for ExtraInfo
-  type ExtraInfoType = { validateForm?: () => boolean };
-  const extraInfoRef = useRef<ExtraInfoType>(null);
+  const extraInfoRef = useRef<any>(null);
 
 
   const documentSections = [
@@ -83,67 +82,51 @@ export default function Profile() {
     'Content-Type': 'application/json',
     'Authorization': `Bearer ${DIRECTUS_TOKEN}`
   });
+  // Load data on mount
+  useEffect(() => {
+    if (status === 'loading') return;
+    if (!session) {
+      signIn('keycloak');
+      return;
+    }
+    loadUserProfile();
+   
+  }, [session, status ]);
 
+  useEffect(() => {
+    if (expediente) {
+      setNumeroDocumentos(contarDocumentosCargados(expediente));
+    }
+  }, [expediente]);
 
-  // Move loadUserExpediente above useCallback hooks to avoid 'used before declaration' error
-  const loadUserExpediente = async (
-    userId: string, // Cambié a string para consistencia
-    setExpediente: (expediente: Expediente) => void
-  ) => {
+  const loadUserProfile = async () => {
+    if (!session?.user?.email) return;
+
     try {
+      setIsLoading(true);
       const response = await fetch(
-        `${DIRECTUS_URL}/items/Expediente?filter[usuario_id][_eq]=${userId}`,
+        `${DIRECTUS_URL}/items/perfil_de_usuario?filter[usuario][_eq]=${session.user.email}`,
         { headers: getHeaders() }
       );
-
-      if (!response.ok) {
-        throw new Error('Error al cargar el expediente');
-      }
-
-      const data: DirectusResponse<Expediente[]> = await response.json();
-
+      
+      const data: DirectusResponse<UserProfile[]> = await response.json();
+      console.log(data)
       if (data.data && data.data.length > 0) {
-        setExpediente(data.data[0]);
+        const userProfile = data.data[0];
+        setProfile(userProfile);
+        setEditForm(userProfile);
+        await loadUserExpediente(userProfile.id!.toString(),setExpediente);
       } else {
-        // Crear un expediente vacío si no existe
-        const newExpediente: Omit<Expediente, 'id'> = {
-          usuario_id: parseInt(userId), // Convertir a número aquí
-          acta_de_nacimiento: null,
-          curp: null,
-          tipo_de_expediente: null,
-          curriculum_vitae: null,
-          comprobante_de_pertenencia_laboral: null,
-          comprobante_de_domicilio: null,
-          carta_compromiso: null,
-          // Estos campos deben ser arrays vacíos, no null
-          identificacion_oficial: [],
-          cedula_profesional_federal: [],
-          cedula_profesional_estatal: [],
-          titulo_profesional_de_licenciatura: [],
-          titulo_profesional_de_otros_grados: []
-        };
-
-        const createResponse = await fetch(`${DIRECTUS_URL}/items/Expediente`, {
-          method: 'POST',
-          headers: getHeaders(),
-          body: JSON.stringify(newExpediente)
-        });
-
-        if (!createResponse.ok) {
-          throw new Error('Error al crear el expediente');
-        }
-
-        const createData: DirectusResponse<Expediente> = await createResponse.json();
-        setExpediente(createData.data);
+        await createUserProfile();
       }
     } catch (error) {
-      console.error('Error loading expediente:', error);
-      // Mostrar mensaje de error más amigable
-      alert('Error al cargar el expediente. Por favor, intenta de nuevo.');
+      console.error('Error loading user profile:', error);
+    } finally {
+      setIsLoading(false);
     }
   };
 
-  const createUserProfile = useCallback(async () => {
+  const createUserProfile = async () => {
     if (!session?.user) return;
 
     // Paso 1: Crear perfil con matrícula temporal
@@ -198,51 +181,9 @@ export default function Profile() {
     } catch (error) {
       console.error('Error creating user profile:', error);
     }
-  }, [session]);
+  };
 
-  const loadUserProfile = useCallback(async () => {
-    if (!session?.user?.email) return;
-
-    try {
-      setIsLoading(true);
-      const response = await fetch(
-        `${DIRECTUS_URL}/items/perfil_de_usuario?filter[usuario][_eq]=${session.user.email}`,
-        { headers: getHeaders() }
-      );
-      
-      const data: DirectusResponse<UserProfile[]> = await response.json();
-      console.log(data)
-      if (data.data && data.data.length > 0) {
-        const userProfile = data.data[0];
-        setProfile(userProfile);
-        setEditForm(userProfile);
-        await loadUserExpediente(userProfile.id!.toString(),setExpediente);
-      } else {
-        await createUserProfile();
-      }
-    } catch (error) {
-      console.error('Error loading user profile:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, [session, createUserProfile, loadUserExpediente]);
-
-  // Load data on mount
-  useEffect(() => {
-    if (status === 'loading') return;
-    if (!session) {
-      signIn('keycloak');
-      return;
-    }
-    loadUserProfile();
-  }, [session, status, loadUserProfile]);
-
-  useEffect(() => {
-    if (expediente) {
-      setNumeroDocumentos(contarDocumentosCargados(expediente));
-    }
-  }, [expediente]);
-
+  
   const updateProfile = async () => {
       if (!profile?.id) return;
       
@@ -270,7 +211,7 @@ export default function Profile() {
     if (!expediente) return 0;
     
     let count = 0;
-    Object.entries(documentFieldMapping).forEach(([, mapping]) => {
+    Object.entries(documentFieldMapping).forEach(([key, mapping]) => {
         const fieldValue = expediente[mapping.field as keyof Expediente];
         
         if (mapping.isArray) {
@@ -286,6 +227,63 @@ export default function Profile() {
 const [uploading, setUploading] = useState<{[key: string]: boolean}>({});
 
 
+// Función corregida para cargar expediente del usuario
+const loadUserExpediente = async (
+  userId: string, // Cambié a string para consistencia
+  setExpediente: (expediente: Expediente) => void
+) => {
+  try {
+    const response = await fetch(
+      `${DIRECTUS_URL}/items/Expediente?filter[usuario_id][_eq]=${userId}`,
+      { headers: getHeaders() }
+    );
+
+    if (!response.ok) {
+      throw new Error('Error al cargar el expediente');
+    }
+
+    const data: DirectusResponse<Expediente[]> = await response.json();
+    
+    if (data.data && data.data.length > 0) {
+      setExpediente(data.data[0]);
+    } else {
+      // Crear un expediente vacío si no existe
+      const newExpediente: Omit<Expediente, 'id'> = {
+        usuario_id: parseInt(userId), // Convertir a número aquí
+        acta_de_nacimiento: null,
+        curp: null,
+        tipo_de_expediente: null,
+        curriculum_vitae: null,
+        comprobante_de_pertenencia_laboral: null,
+        comprobante_de_domicilio: null,
+        carta_compromiso: null,
+        // Estos campos deben ser arrays vacíos, no null
+        identificacion_oficial: [],
+        cedula_profesional_federal: [],
+        cedula_profesional_estatal: [],
+        titulo_profesional_de_licenciatura: [],
+        titulo_profesional_de_otros_grados: []
+      };
+      
+      const createResponse = await fetch(`${DIRECTUS_URL}/items/Expediente`, {
+        method: 'POST',
+        headers: getHeaders(),
+        body: JSON.stringify(newExpediente)
+      });
+
+      if (!createResponse.ok) {
+        throw new Error('Error al crear el expediente');
+      }
+      
+      const createData: DirectusResponse<Expediente> = await createResponse.json();
+      setExpediente(createData.data);
+    }
+  } catch (error) {
+    console.error('Error loading expediente:', error);
+    // Mostrar mensaje de error más amigable
+    alert('Error al cargar el expediente. Por favor, intenta de nuevo.');
+  }
+};
 
 // Función corregida para subir archivos
 const handleUploadFile = async (file: File, documentKey: string, side?: 'front' | 'back') => {
@@ -328,11 +326,11 @@ const handleUploadFile = async (file: File, documentKey: string, side?: 'front' 
       throw new Error(`No se encontró mapeo para el documento: ${documentKey}`);
     }
     
-    const updateData: Record<string, unknown> = {};
+    let updateData: any = {};
     
     if (mapping.isArray) {
       const currentFiles = getFiles(documentKey);
-      let newArray: Array<{ directus_files_id: string | number }> = [];
+      let newArray: any[] = [];
       
       if (side === 'front') {
         // Para el frente, crear el objeto correcto para Directus
@@ -348,7 +346,7 @@ const handleUploadFile = async (file: File, documentKey: string, side?: 'front' 
         ];
       } else {
         // Si no se especifica side para un array, agregar al final
-        const currentArray = expediente[mapping.field as keyof Expediente] as Array<string | number> || [];
+        const currentArray = expediente[mapping.field as keyof Expediente] as any[] || [];
         newArray = [
           ...currentArray.map(item => ({ directus_files_id: item })),
           { directus_files_id: fileId }
@@ -407,11 +405,11 @@ const handleDeleteDocument = async (documentKey: string, side?: 'front' | 'back'
       throw new Error(`No se encontró mapeo para el documento: ${documentKey}`);
     }
     
-    const updateData: Record<string, unknown> = {};
+    let updateData: any = {};
     
     if (mapping.isArray) {
       const currentFiles = getFiles(documentKey);
-      let newArray: Array<{ directus_files_id: string | number }> = [];
+      let newArray: any[] = [];
       
       if (side === 'front') {
         // Eliminar frente, mantener reverso
@@ -465,16 +463,16 @@ const getFiles = (documentKey: string) => {
   const fieldValue = expediente[mapping.field as keyof Expediente];
   
   if (mapping.isArray) {
-    const array = fieldValue as Array<{ directus_files_id?: string | number; id?: string | number }> || [];
+    const array = fieldValue as any[] || [];
     
     // Extraer los IDs de archivo de la estructura de objetos de Directus
-    const extractFileId = (item: unknown) => {
+    const extractFileId = (item: any) => {
       if (typeof item === 'string' || typeof item === 'number') {
         return item; // ID directo
       }
       if (item && typeof item === 'object') {
         // Puede ser { directus_files_id: 'id' } o { id: 'id' }
-        return (item as { directus_files_id?: string | number; id?: string | number }).directus_files_id || (item as { directus_files_id?: string | number; id?: string | number }).id || null;
+        return item.directus_files_id || item.id || null;
       }
       return null;
     };
@@ -486,12 +484,12 @@ const getFiles = (documentKey: string) => {
     };
   } else {
     // Para campos simples, el valor puede ser directamente el ID
-    const extractFileId = (item: unknown) => {
+    const extractFileId = (item: any) => {
       if (typeof item === 'string' || typeof item === 'number') {
         return item;
       }
       if (item && typeof item === 'object') {
-        return (item as { directus_files_id?: string | number; id?: string | number }).directus_files_id || (item as { directus_files_id?: string | number; id?: string | number }).id || null;
+        return item.directus_files_id || item.id || null;
       }
       return null;
     };
@@ -526,8 +524,8 @@ const getFileUrl = (fileId: string | number) => {
   return `${DIRECTUS_URL}/assets/${fileId}`;
 };
 
-function obtenerPorcentaje(json: Record<string, unknown> | null): string {
-  return calcularPorcentajeLlenado(json ?? {}).detalle.porcentajeTexto;
+function obtenerPorcentaje(json: any): string {
+  return calcularPorcentajeLlenado(json).detalle.porcentajeTexto;
 }
 
   if (status === 'loading' || isLoading) {
@@ -581,7 +579,7 @@ function obtenerPorcentaje(json: Record<string, unknown> | null): string {
                 <div className="text-xs sm:text-sm text-gray-600">Documentos</div>
               </div>
               <div className="text-center">
-                <div className="text-lg sm:text-2xl font-bold text-blue-600">{obtenerPorcentaje(profile as unknown as Record<string, unknown>)}</div>
+                <div className="text-lg sm:text-2xl font-bold text-blue-600">{obtenerPorcentaje(profile)}</div>
                 <div className="text-xs sm:text-sm text-gray-600">Completado</div>
               </div>
             </div>
@@ -609,12 +607,13 @@ function obtenerPorcentaje(json: Record<string, unknown> | null): string {
                 editForm={editForm} 
                 setEditForm={setEditForm} 
                 updateProfile={updateProfile}
-                validateExtraInfo={() => (extraInfoRef.current && typeof extraInfoRef.current.validateForm === 'function') ? extraInfoRef.current.validateForm() : true}
+                validateExtraInfo={() => extraInfoRef.current?.validateForm() ?? true}
                 />
         }
         {/* Sección de Información Adicional */}
         {activeSection === 'profile' && (
             <ExtraInfo 
+                ref={extraInfoRef}
                 profile={profile} 
                 isEditing={isEditing} 
                 editForm={editForm} 
