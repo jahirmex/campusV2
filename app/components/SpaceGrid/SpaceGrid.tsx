@@ -13,10 +13,15 @@ interface Space {
   icon: React.ReactNode;
   imageUrl?: string;
   type?: string;
+  equipamiento?: string[];
 }
 
 // Componente individual de tarjeta de espacio físico
-const SpaceCard: React.FC<{ space: Space }> = ({ space }) => {
+interface SpaceCardProps {
+  space: Space;
+  onViewDetails: (space: Space) => void;
+}
+const SpaceCard: React.FC<SpaceCardProps> = ({ space, onViewDetails }) => {
   const getBackgroundGradient = (theme: string) => {
     const gradients: Record<string, string> = {
       purple: 'bg-gradient-to-br from-purple-600 to-pink-600',
@@ -70,8 +75,11 @@ const SpaceCard: React.FC<{ space: Space }> = ({ space }) => {
         </div>
         {/* Botón de acción */}
         <div className="flex gap-2">
-          <button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded transition-colors duration-200">
-            Reservar
+          <button
+            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium py-2 px-4 rounded transition-colors duration-200"
+            onClick={() => onViewDetails(space)}
+          >
+            Ver más
           </button>
         </div>
       </div>
@@ -184,6 +192,7 @@ const SpacesGrid = () => {
   const [filterType, setFilterType] = useState('todos');
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
 
   useEffect(() => {
     const fetchSpaces = async () => {
@@ -205,6 +214,7 @@ const SpacesGrid = () => {
           Tema?: string;
           Imagen_Espacio?: { filename_disk?: string };
           Tipo?: string;
+          Equipamiento?: string[];
         }
         // Mapear los datos para que sean compatibles con SpaceCard
         const mapped = (data.data || []).map((item: ApiSpaceItem) => ({
@@ -219,6 +229,7 @@ const SpacesGrid = () => {
             ? `${API_URL}/assets/${item.Imagen_Espacio.filename_disk}`
             : undefined,
           type: item.Tipo || undefined,
+          equipamiento: item.Equipamiento || [],
         }));
         setSpaces(mapped);
       } catch {
@@ -265,12 +276,12 @@ const SpacesGrid = () => {
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-8 gap-4">
           <div>
             <h1 className="text-2xl font-bold text-gray-800 mb-2">Espacios Físicos</h1>
-            <p className="text-gray-600">Reserva y gestiona los espacios disponibles</p>
+            <p className="text-gray-600">Espacios fisicos en las instalaciones PLAi</p>
           </div>
           {/* Controles y filtros */}
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
             {/* Filtros */}
-            <div className="flex items-center space-x-2">
+            {/* <div className="flex items-center space-x-2">
               <label className="text-sm text-gray-600">Tipo:</label>
               <select
                 value={filterType}
@@ -286,7 +297,7 @@ const SpacesGrid = () => {
                   </option>
                 ))}
               </select>
-            </div>
+            </div> */}
             {/* Selector de elementos por página */}
             <div className="flex items-center space-x-2">
               <label htmlFor="itemsPerPage" className="text-sm text-gray-600">
@@ -309,12 +320,62 @@ const SpacesGrid = () => {
         {loading ? (
           <div className="text-center py-12 text-gray-500">Cargando espacios...</div>
         ) : (
-          // <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 min-h-[600px]">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 ">
             {currentSpaces.map((space) => (
-              <SpaceCard key={space.id} space={space} />
+              <SpaceCard key={space.id} space={space} onViewDetails={setSelectedSpace} />
             ))}
           </div>
+        )}
+        {/* Modal de detalles del espacio */}
+        {selectedSpace && (
+          <>
+            {/* Overlay blur solo en pantallas grandes */}
+            <div className="hidden lg:block fixed inset-0 z-40 backdrop-blur-sm transition-all duration-300" aria-hidden="true"></div>
+            <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none">
+              <div className="bg-white rounded-lg shadow-2xl max-w-lg w-full p-6 relative animate-fade-in pointer-events-auto">
+                <button
+                  className="absolute top-3 right-3 text-gray-500 hover:text-gray-700"
+                  onClick={() => setSelectedSpace(null)}
+                  aria-label="Cerrar"
+                >
+                  <span aria-hidden className='text-2xl'>×</span>
+                </button>
+                <div className="mb-4">
+                  <h2 className="text-2xl font-bold text-gray-800 mb-2">{selectedSpace.name}</h2>
+                  {selectedSpace.imageUrl && (
+                    <div className="w-full h-48 mb-4 relative rounded-lg overflow-hidden">
+                      <Image src={selectedSpace.imageUrl} alt={selectedSpace.name} layout="fill" objectFit="cover" />
+                    </div>
+                  )}
+                  <p className="text-gray-700 mb-2"><span className="font-semibold">Descripción:</span> {selectedSpace.description}</p>
+                  <p className="text-gray-700 mb-2"><span className="font-semibold">Capacidad:</span> {selectedSpace.capacity} personas</p>
+                  <p className="text-gray-700 mb-2"><span className="font-semibold">Horario:</span> {selectedSpace.schedule}</p>
+                  {selectedSpace.type && <p className="text-gray-700 mb-2"><span className="font-semibold">Tipo:</span> {selectedSpace.type}</p>}
+                  {selectedSpace.equipamiento && selectedSpace.equipamiento.length > 0 && (
+                    <div className="text-gray-700 mb-2">
+                      <span className="font-semibold">Equipamiento:</span>
+                      <ul className="list-disc list-inside mt-1">
+                        {selectedSpace.equipamiento.map((eq, idx) => (
+                          <li key={idx}>{eq}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {/* Botón Reservar */}
+                  <div className="mt-6 flex justify-end">
+                    <a
+                      href="https://docs.google.com/forms/d/e/1FAIpQLSdp3kWY3eIRJzwcw2GAUsaZukqW3pT9m3K2XvyNGOqZW23U9Q/viewform"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-block bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded transition-colors duration-200 shadow"
+                    >
+                      Reservar
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </>
         )}
         {/* Mensaje cuando no hay resultados */}
         {!loading && filteredSpaces.length === 0 && (

@@ -1,5 +1,7 @@
 'use client';
 
+import Chatbot from "../components/Chatbot/Chatbot";
+
 export default function HelpView() {
   const faqItems = [
     {
@@ -25,36 +27,44 @@ export default function HelpView() {
   ];
 
   return (
-    <div className="h-full flex flex-col">
-      {/* Header con breadcrumb */}
-      <div className="bg-gray-100 p-6">
-        <h1 className="text-2xl font-semibold text-gray-800">Ayuda</h1>
-      </div>
+    <div>
+      <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Centro de Ayuda</h1>
+      <div className="space-y-6">
 
-      {/* Contenido principal */}
-      <div className="flex-1 p-6 bg-white m-6 rounded-lg shadow">
-        <h2 className="text-xl font-semibold mb-6">Preguntas frecuentes</h2>
-        
-        <div className="space-y-6">
-          {faqItems.map((item, index) => (
-            <div key={index} className="border-b border-gray-200 pb-4">
-              <h3 className="font-medium text-lg mb-2">{item.question}</h3>
-              <p className="text-gray-600">{item.answer}</p>
-            </div>
-          ))}
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <h3 className="text-lg text-gray-700 font-semibold mb-2">Asistente virtual</h3>
+          <p className="text-base text-gray-700 mb-2">¿Tienes dudas? Nuestro chatbot está disponible para ayudarte las 24 horas del día.</p>
+          <p className="text-base text-gray-700 mb-2">A través del asistente virtual puedes:</p>
+          <ul className="list-disc list-inside text-base text-gray-700 space-y-1 mb-2">
+            <li>Resolver preguntas frecuentes sobre el uso de la plataforma.</li>
+            <li>Obtener información relevante sobre procesos, requisitos, accesos y más.</li>
+            <li>Acceder a guías rápidas y recursos útiles para navegar la plataforma con facilidad.</li>
+          </ul>
+          <p className="text-base text-gray-700 mb-2">Haz clic en el ícono del chat en la esquina inferior derecha y comienza a escribir tu consulta. El chatbot te guiará paso a paso o te dirigirá a la información que necesitas.</p>
+          <p className="text-base text-gray-700">Si tu pregunta no puede ser resuelta por el chatbot, no te preocupes, siempre puedes escribirnos un correo para <span className="font-bold">Atención y ayuda a usuarios PLAi</span>.</p>
+          <Chatbot />
         </div>
 
-        <div className="mt-8 p-4 bg-blue-50 rounded-lg">
-          <h3 className="font-medium mb-2">¿Necesitas más ayuda?</h3>
-          <p className="mb-4">Si no encuentras la respuesta a tu pregunta, contáctanos:</p>
-          <div className="flex space-x-4">
-            <button className="bg-blue-600 text-white px-4 py-2 rounded">
-              Contactar soporte
-            </button>
-            <button className="border border-blue-600 text-blue-600 px-4 py-2 rounded">
-              Ver tutoriales
-            </button>
+        <div className="bg-white rounded-lg shadow-sm p-6">
+          <h3 className="text-lg text-gray-700 font-semibold mb-2">Atención y ayuda a usuarios PLAi</h3>
+          <p className="text-base text-gray-700 mb-1">Si enfrentas algún problema técnico o deseas solicitar asistencia, estamos aquí para ayudarte.</p>
+          <p className="text-base text-gray-700 mb-2">Puedes reportar incidencias o enviar tus solicitudes de apoyo escribiéndonos al siguiente correo electrónico:</p>
+          <div className="flex flex-col items-center mb-2">
+            <a
+              href="mailto:plai.ayuda@plai.mx"
+              className="text-blue-600 text-xl font-bold underline hover:text-blue-800 transition-colors text-center break-all"
+            >
+              plai.ayuda@plai.mx
+            </a>
+            <span className="text-xs text-gray-500">Haz clic para enviar un correo</span>
           </div>
+          <p className="text-base text-gray-700 mb-1">Incluye en tu mensaje lo siguiente:</p>
+          <ul className="list-disc list-inside text-base text-gray-700 space-y-1 mb-1">
+            <li>Una descripción detallada del problema.</li>
+            <li>Adjunta capturas de pantalla si es posible.</li>
+            <li>Agrega tus datos de contacto para que podamos brindarte una mejor atención.</li>
+          </ul>
+          <p className="text-base text-gray-700">Nuestro equipo de soporte revisará tu caso y te responderá a la brevedad.</p>
         </div>
       </div>
     </div>

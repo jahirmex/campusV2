@@ -10,6 +10,7 @@ import ProfileView from "../../views/ProfileView";
 import ControlView from '@/app/views/ControlView';
 import SpacesGrid from '../SpaceGrid/SpaceGrid';
 import type { ViewType } from '../../types/ActiveSections';
+import HelpView from '@/app/views/HelpView';
 
 // Componente de contenido principal
 function MainContent({ currentView }: { currentView: ViewType }) {
@@ -26,42 +27,7 @@ function MainContent({ currentView }: { currentView: ViewType }) {
       case 'profile':
         return <ProfileView />;
       case 'help':
-        return (
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Centro de Ayuda</h1>
-            <div className="space-y-6">
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-lg font-semibold mb-4">Preguntas Frecuentes</h3>
-                <div className="space-y-4">
-                  <details className="border-b border-gray-200 pb-4">
-                    <summary className="cursor-pointer font-medium text-gray-900 hover:text-blue-600">
-                      ¿Cómo puedo cambiar mi contraseña?
-                    </summary>
-                    <p className="mt-2 text-gray-600 text-sm">
-                      Puedes cambiar tu contraseña desde la configuración de tu perfil.
-                    </p>
-                  </details>
-                  <details className="border-b border-gray-200 pb-4">
-                    <summary className="cursor-pointer font-medium text-gray-900 hover:text-blue-600">
-                      ¿Cómo reservo un espacio físico?
-                    </summary>
-                    <p className="mt-2 text-gray-600 text-sm">
-                      Ve a la sección &quot;Espacios Físicos&quot; y selecciona el espacio disponible.
-                    </p>
-                  </details>
-                </div>
-              </div>
-              <div className="bg-white rounded-lg shadow-sm p-6">
-                <h3 className="text-lg font-semibold mb-4">Contacto</h3>
-                <div className="space-y-2">
-                  <p className="text-gray-600">📧 soporte@plai.edu</p>
-                  <p className="text-gray-600">📞 +52 33 1234 5678</p>
-                  <p className="text-gray-600">💬 Chat en vivo disponible</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        );
+        return <HelpView />;
       default:
         return (
           <div>
