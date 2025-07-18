@@ -28,15 +28,6 @@ function MainContent({ currentView, setCurrentView }: { currentView: ViewType; s
         return <ProfileView />;
       case 'help':
         return <HelpView />;
-      case 'talento':
-              return (
-          <div>
-            <h1 className="text-2xl lg:text-3xl font-bold mb-4 text-gray-900">Red de talento</h1>
-            <div className="bg-white rounded-lg shadow-sm p-6">
-              <p className="text-gray-600">Contenido principal de la red de talento.</p>
-            </div>
-          </div>
-        );
       default:
         return (
           <div>
