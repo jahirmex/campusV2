@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useSession, signIn } from 'next-auth/react';
 import Tabs from '../components/PerfilSection/NavigationTabs/Tabs';
 import GeneralInfo from '../components/PerfilSection/GeneralInfo/GeneralInfo';
