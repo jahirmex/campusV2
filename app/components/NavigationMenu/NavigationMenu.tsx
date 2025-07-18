@@ -4,7 +4,6 @@ import {  Home, BookOpen, LayoutDashboard, Map, Users, HelpCircle } from 'lucide
 type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'profile' | 'help';
 
 interface NavigationMenuProps {
-  currentView: ViewType;
   setCurrentView: (view: ViewType) => void;
 }
 
@@ -18,7 +17,7 @@ const menuItems: { icon: React.ReactNode; label: string; view: ViewType }[] = [
   { icon: <HelpCircle className="w-5 h-5" />, label: 'Ayuda', view: 'help' }
 ];
 
-const NavigationMenu: React.FC<NavigationMenuProps> = ({ currentView, setCurrentView }) => {
+const NavigationMenu: React.FC<NavigationMenuProps> = ({ setCurrentView }) => {
   return (
     <div className="bg-white rounded-lg shadow-md p-4">
       <ul className="space-y-3">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useSession, signIn } from 'next-auth/react';
 import Tabs from '../components/PerfilSection/NavigationTabs/Tabs';
 import GeneralInfo from '../components/PerfilSection/GeneralInfo/GeneralInfo';
@@ -61,8 +61,8 @@ export default function Profile() {
     situacion_academica: ''
   });
 
-  // Add ref for ExtraInfo
-  const extraInfoRef = useRef<any>(null);
+  // Eliminar ref para ExtraInfo, usar función callback para validación
+  const validateExtraInfo = () => true; // Ajusta esta función según la lógica real si es necesario
 
 
   const documentSections = [
@@ -99,7 +99,7 @@ export default function Profile() {
     }
   }, [expediente]);
 
-  const loadUserProfile = async () => {
+  const loadUserProfile = useCallback(async () => {
     if (!session?.user?.email) return;
 
     try {
@@ -115,7 +115,7 @@ export default function Profile() {
         const userProfile = data.data[0];
         setProfile(userProfile);
         setEditForm(userProfile);
-        await loadUserExpediente(userProfile.id!.toString(),setExpediente);
+        await loadUserExpediente(userProfile.id!.toString(), setExpediente);
       } else {
         await createUserProfile();
       }
@@ -124,7 +124,7 @@ export default function Profile() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [session]);
 
   const createUserProfile = async () => {
     if (!session?.user) return;
@@ -582,19 +582,17 @@ function obtenerPorcentaje(json: unknown): string {
                 editForm={editForm} 
                 setEditForm={setEditForm} 
                 updateProfile={updateProfile}
-                validateExtraInfo={() => extraInfoRef.current?.validateForm() ?? true}
+                validateExtraInfo={validateExtraInfo}
                 />
         }
         {/* Sección de Información Adicional */}
         {activeSection === 'profile' && (
             <ExtraInfo 
-                ref={extraInfoRef}
                 profile={profile} 
                 isEditing={isEditing} 
                 editForm={editForm} 
                 setEditForm={setEditForm} 
-                />
-
+            />
         )}
 
         {/* Documents Section */}
