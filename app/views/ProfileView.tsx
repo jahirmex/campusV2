@@ -205,31 +205,26 @@ export default function Profile() {
    
   // Document types
   
-
-
-  const contarDocumentosCargados = (expediente: Expediente | null): number => {
-    if (!expediente) return 0;
-    
-    let count = 0;
-    Object.entries(documentFieldMapping).forEach(([key, mapping]) => {
-        const fieldValue = expediente[mapping.field as keyof Expediente];
-        
-        if (mapping.isArray) {
-            const array = fieldValue as [];
-            count += array.length;
-        } else {
-            if (fieldValue) count++;
-        }
-    });
-    
-    return count;
+const contarDocumentosCargados = (expediente: Expediente | null): number => {
+  if (!expediente) return 0;
+  let count = 0;
+  Object.values(documentFieldMapping).forEach((mapping) => {
+    const fieldValue = expediente[mapping.field as keyof Expediente];
+    if (mapping.isArray) {
+      const array = fieldValue as unknown[];
+      count += array.length;
+    } else {
+      if (fieldValue) count++;
+    }
+  });
+  return count;
 };
 const [uploading, setUploading] = useState<{[key: string]: boolean}>({});
 
 
 // Función corregida para cargar expediente del usuario
 const loadUserExpediente = async (
-  userId: string, // Cambié a string para consistencia
+  userId: string,
   setExpediente: (expediente: Expediente) => void
 ) => {
   try {
@@ -243,13 +238,12 @@ const loadUserExpediente = async (
     }
 
     const data: DirectusResponse<Expediente[]> = await response.json();
-    
     if (data.data && data.data.length > 0) {
       setExpediente(data.data[0]);
     } else {
       // Crear un expediente vacío si no existe
       const newExpediente: Omit<Expediente, 'id'> = {
-        usuario_id: parseInt(userId), // Convertir a número aquí
+        usuario_id: parseInt(userId),
         acta_de_nacimiento: null,
         curp: null,
         tipo_de_expediente: null,
@@ -257,14 +251,13 @@ const loadUserExpediente = async (
         comprobante_de_pertenencia_laboral: null,
         comprobante_de_domicilio: null,
         carta_compromiso: null,
-        // Estos campos deben ser arrays vacíos, no null
         identificacion_oficial: [],
         cedula_profesional_federal: [],
         cedula_profesional_estatal: [],
         titulo_profesional_de_licenciatura: [],
         titulo_profesional_de_otros_grados: []
       };
-      
+
       const createResponse = await fetch(`${DIRECTUS_URL}/items/Expediente`, {
         method: 'POST',
         headers: getHeaders(),
@@ -274,34 +267,31 @@ const loadUserExpediente = async (
       if (!createResponse.ok) {
         throw new Error('Error al crear el expediente');
       }
-      
+
       const createData: DirectusResponse<Expediente> = await createResponse.json();
       setExpediente(createData.data);
     }
   } catch (error) {
     console.error('Error loading expediente:', error);
-    // Mostrar mensaje de error más amigable
     alert('Error al cargar el expediente. Por favor, intenta de nuevo.');
   }
 };
-
 // Función corregida para subir archivos
 const handleUploadFile = async (file: File, documentKey: string, side?: 'front' | 'back') => {
   if (!expediente?.id) {
     alert('No se encontró el expediente del usuario');
     return;
   }
-  
+
   const uploadKey = side ? `${documentKey}-${side}` : documentKey;
-  
+
   try {
     setUploading(prev => ({ ...prev, [uploadKey]: true }));
     setUploadingFiles(prev => ({ ...prev, [documentKey]: true }));
-    
-    // Subir archivo a Directus
+
     const formData = new FormData();
     formData.append('file', file);
-    
+
     const uploadResponse = await fetch(`${DIRECTUS_URL}/files`, {
       method: 'POST',
       headers: {
@@ -309,74 +299,64 @@ const handleUploadFile = async (file: File, documentKey: string, side?: 'front' 
       },
       body: formData
     });
-    
+
     if (!uploadResponse.ok) {
       const errorText = await uploadResponse.text();
       throw new Error(`Error uploading file: ${errorText}`);
     }
-    
+
     const uploadData = await uploadResponse.json();
-    console.log('Upload response:', uploadData);
-    
     const fileId = uploadData.data.id;
-    
-    // Actualizar expediente con el nuevo archivo
+
     const mapping = documentFieldMapping[documentKey as keyof typeof documentFieldMapping];
     if (!mapping) {
       throw new Error(`No se encontró mapeo para el documento: ${documentKey}`);
     }
-    
-    let updateData: any = {};
-    
+
+    const updateData: Record<string, unknown> = {};
+
     if (mapping.isArray) {
       const currentFiles = getFiles(documentKey);
-      let newArray: any[] = [];
-      
+      let newArray: { directus_files_id: string | number }[] = [];
+
       if (side === 'front') {
-        // Para el frente, crear el objeto correcto para Directus
         newArray = [
-          { directus_files_id: fileId }, // Frente
-          ...(currentFiles.back ? [{ directus_files_id: currentFiles.back }] : []) // Mantener reverso si existe
+          { directus_files_id: fileId },
+          ...(currentFiles.back ? [{ directus_files_id: currentFiles.back }] : [])
         ];
       } else if (side === 'back') {
-        // Para el reverso, crear el objeto correcto para Directus
         newArray = [
-          ...(currentFiles.front ? [{ directus_files_id: currentFiles.front }] : []), // Mantener frente si existe
-          { directus_files_id: fileId } // Reverso
+          ...(currentFiles.front ? [{ directus_files_id: currentFiles.front }] : []),
+          { directus_files_id: fileId }
         ];
       } else {
-        // Si no se especifica side para un array, agregar al final
-        const currentArray = expediente[mapping.field as keyof Expediente] as any[] || [];
+        const currentArray = (expediente[mapping.field as keyof Expediente] as (string | number)[]) || [];
         newArray = [
-          ...currentArray.map(item => ({ directus_files_id: item })),
+          ...currentArray.map((item) => ({ directus_files_id: item })),
           { directus_files_id: fileId }
         ];
       }
-      
+
       updateData[mapping.field] = newArray;
     } else {
-      // Para campos simples, solo el ID del archivo
       updateData[mapping.field] = fileId;
     }
-    
-    
+
     const updateResponse = await fetch(`${DIRECTUS_URL}/items/Expediente/${expediente.id}`, {
       method: 'PATCH',
       headers: getHeaders(),
       body: JSON.stringify(updateData)
     });
-    
+
     if (!updateResponse.ok) {
       const errorText = await updateResponse.text();
-      console.error('Update error response:', errorText);
       throw new Error(`Error updating expediente: ${errorText}`);
     }
-    
-    // Recargar expediente
+
     if (profile?.id) {
       await loadUserExpediente(profile.id.toString(), setExpediente);
     }
-    
+
   } catch (error) {
     console.error('Error uploading file:', error);
     alert(`Error al subir el archivo: ${error instanceof Error ? error.message : 'Error desconocido'}`);
@@ -393,60 +373,56 @@ const handleDeleteDocument = async (documentKey: string, side?: 'front' | 'back'
     alert('No se encontró el expediente del usuario');
     return;
   }
-  
+
   if (!isEditing) {
     alert('Debes activar el modo de edición para eliminar documentos');
     return;
   }
-  
+
   try {
     const mapping = documentFieldMapping[documentKey as keyof typeof documentFieldMapping];
     if (!mapping) {
       throw new Error(`No se encontró mapeo para el documento: ${documentKey}`);
     }
-    
-    let updateData: any = {};
-    
+
+    const updateData: Record<string, unknown> = {};
+
     if (mapping.isArray) {
       const currentFiles = getFiles(documentKey);
-      let newArray: any[] = [];
-      
+      let newArray: { directus_files_id: string | number }[] = [];
+
       if (side === 'front') {
-        // Eliminar frente, mantener reverso
         if (currentFiles.back) {
           newArray = [{ directus_files_id: currentFiles.back }];
         }
       } else if (side === 'back') {
-        // Eliminar reverso, mantener frente
         if (currentFiles.front) {
           newArray = [{ directus_files_id: currentFiles.front }];
         }
       } else {
-        // Eliminar todo el array
         newArray = [];
       }
-      
+
       updateData[mapping.field] = newArray;
     } else {
       updateData[mapping.field] = null;
     }
-    
+
     const updateResponse = await fetch(`${DIRECTUS_URL}/items/Expediente/${expediente.id}`, {
       method: 'PATCH',
       headers: getHeaders(),
       body: JSON.stringify(updateData)
     });
-    
+
     if (!updateResponse.ok) {
       const errorText = await updateResponse.text();
       throw new Error(`Error deleting document: ${errorText}`);
     }
-    
-    // Recargar expediente
+
     if (profile?.id) {
       await loadUserExpediente(profile.id.toString(), setExpediente);
     }
-    
+
   } catch (error) {
     console.error('Error deleting document:', error);
     alert(`Error al eliminar el documento: ${error instanceof Error ? error.message : 'Error desconocido'}`);
@@ -456,44 +432,43 @@ const handleDeleteDocument = async (documentKey: string, side?: 'front' | 'back'
 // Función corregida para obtener archivos según el tipo
 const getFiles = (documentKey: string) => {
   if (!expediente) return { single: null, front: null, back: null };
-  
+
   const mapping = documentFieldMapping[documentKey as keyof typeof documentFieldMapping];
   if (!mapping) return { single: null, front: null, back: null };
-  
+
   const fieldValue = expediente[mapping.field as keyof Expediente];
-  
+
   if (mapping.isArray) {
-    const array = fieldValue as any[] || [];
-    
-    // Extraer los IDs de archivo de la estructura de objetos de Directus
-    const extractFileId = (item: any) => {
+    const array = (fieldValue as unknown[]) || [];
+
+    const extractFileId = (item: unknown): string | number | null => {
       if (typeof item === 'string' || typeof item === 'number') {
-        return item; // ID directo
+        return item;
       }
       if (item && typeof item === 'object') {
-        // Puede ser { directus_files_id: 'id' } o { id: 'id' }
-        return item.directus_files_id || item.id || null;
+        const obj = item as { directus_files_id?: string | number; id?: string | number };
+        return obj.directus_files_id || obj.id || null;
       }
       return null;
     };
-    
+
     return {
       single: null,
       front: array[0] ? extractFileId(array[0]) : null,
       back: array[1] ? extractFileId(array[1]) : null
     };
   } else {
-    // Para campos simples, el valor puede ser directamente el ID
-    const extractFileId = (item: any) => {
+    const extractFileId = (item: unknown): string | number | null => {
       if (typeof item === 'string' || typeof item === 'number') {
         return item;
       }
       if (item && typeof item === 'object') {
-        return item.directus_files_id || item.id || null;
+        const obj = item as { directus_files_id?: string | number; id?: string | number };
+        return obj.directus_files_id || obj.id || null;
       }
       return null;
     };
-    
+
     return {
       single: extractFileId(fieldValue),
       front: null,
@@ -505,14 +480,14 @@ const getFiles = (documentKey: string) => {
 // Función corregida para verificar si tiene documentos
 const checkHasDocuments = (documentKey: string) => {
   if (!expediente) return false;
-  
+
   const mapping = documentFieldMapping[documentKey as keyof typeof documentFieldMapping];
   if (!mapping) return false;
-  
+
   const fieldValue = expediente[mapping.field as keyof Expediente];
-  
+
   if (mapping.isArray) {
-    const array = fieldValue as (string | number)[] || []; // Permitir tanto string como number
+    const array = (fieldValue as (string | number)[]) || [];
     return array.length > 0;
   } else {
     return !!fieldValue;
@@ -524,7 +499,7 @@ const getFileUrl = (fileId: string | number) => {
   return `${DIRECTUS_URL}/assets/${fileId}`;
 };
 
-function obtenerPorcentaje(json: any): string {
+function obtenerPorcentaje(json: unknown): string {
   return calcularPorcentajeLlenado(json).detalle.porcentajeTexto;
 }
 
