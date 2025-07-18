@@ -5,8 +5,14 @@ import Calendar from '../components/Calendar/Calendar';
 import CoursesList from '../components/CourseList/CourseList';
 import CourseCarousel from '../components/CourseCarousel/CourseCarousel';
 import CourseActivities from '../components/CourseActivities/CourseActivities';
+import type { ViewType } from '../types/ActiveSections';
 
-const CampusDashboard = () => {
+interface CampusDashboardProps {
+  currentView: ViewType;
+  setCurrentView: (view: ViewType) => void;
+}
+
+const CampusDashboard: React.FC<CampusDashboardProps> = ({ currentView, setCurrentView }) => {
   return (
     <div className="min-h-4/5  p-4">
       <div className="max-w-7xl mx-auto">
@@ -14,7 +20,7 @@ const CampusDashboard = () => {
           {/* Columna izquierda */}
           <div className="lg:col-span-1 space-y-6">
             <WelcomeCard />
-            <NavigationMenu />
+            <NavigationMenu currentView={currentView} setCurrentView={setCurrentView} />
             <CourseCarousel/>
             {/* <CompletedCourses />
             <AvailableCourses /> */}

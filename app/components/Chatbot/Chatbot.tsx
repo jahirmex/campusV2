@@ -25,9 +25,11 @@ function ChatBot() {
       try {
         setLoading(true);
         setError(null);
+        const API_URL = process.env.NEXT_PUBLIC_ADMINPLAI_URL;
+        const API_TOKEN = process.env.NEXT_PUBLIC_ADMINPLAI_TOKEN;
 
-        const directus = createDirectus('https://devadmin.plai.mx').with(rest())
-  .with(staticToken('2xFlPGWH1AfCg7vPXxJyoI3HOWT8ie9U'));
+        const directus = createDirectus(API_URL).with(rest())
+  .with(staticToken(API_TOKEN));
         const response = await directus.request(readItems('Mensajes_Chatbot'));
         const data = response.data || response;
 
@@ -131,7 +133,7 @@ function ChatBot() {
     setIsOpen(!isOpen);
     if (!isOpen && !loading && mainMenuKey && contentStructure[mainMenuKey]) {
       setMessages([
-        { from: 'bot', text: '¡Hola! Soy el asistente virtual. ¿En qué puedo ayudarte hoy?' },
+        { from: 'bot', text: '¡Hola! Soy el asistente virtual de PLAi. ¿En qué puedo ayudarte hoy?' },
         {
           from: 'bot',
           type: 'buttons',

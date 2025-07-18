@@ -13,11 +13,11 @@ import type { ViewType } from '../../types/ActiveSections';
 import HelpView from '@/app/views/HelpView';
 
 // Componente de contenido principal
-function MainContent({ currentView }: { currentView: ViewType }) {
+function MainContent({ currentView, setCurrentView }: { currentView: ViewType; setCurrentView: (view: ViewType) => void }) {
   const getContent = () => {
     switch (currentView) {
       case 'campus':
-        return <CampusView />;
+        return <CampusView currentView={currentView} setCurrentView={setCurrentView} />;
       case 'courses':
         return <CoursesView />;
       case 'control':
@@ -138,7 +138,7 @@ export default function DashboardLayout() {
         {/* Contenido principal y footer al final del contenido */}
         <div className="flex-1 flex flex-col min-h-0">
           <main className="flex-1 bg-gray-50 overflow-y-auto min-h-0">
-            <MainContent currentView={currentView} />
+            <MainContent currentView={currentView} setCurrentView={setCurrentView} />
             <Footer/>
           </main>
         </div>
