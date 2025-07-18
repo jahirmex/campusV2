@@ -500,7 +500,7 @@ const getFileUrl = (fileId: string | number) => {
 };
 
 function obtenerPorcentaje(json: unknown): string {
-  return calcularPorcentajeLlenado(json).detalle.porcentajeTexto;
+  return calcularPorcentajeLlenado(json as Record<string, unknown>).detalle.porcentajeTexto;
 }
 
   if (status === 'loading' || isLoading) {
