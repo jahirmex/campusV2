@@ -20,7 +20,7 @@ const CampusDashboard: React.FC<CampusDashboardProps> = ({ currentView, setCurre
           {/* Columna izquierda */}
           <div className="lg:col-span-1 space-y-6">
             <WelcomeCard />
-            <NavigationMenu currentView={currentView} setCurrentView={setCurrentView} />
+            <NavigationMenu setCurrentView={setCurrentView} />
             <CourseCarousel/>
             {/* <CompletedCourses />
             <AvailableCourses /> */}
