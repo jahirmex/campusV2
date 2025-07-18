@@ -1,5 +1,5 @@
 import React from 'react';
-import { Home, BookOpen, LayoutDashboard, Map, Users, HelpCircle } from 'lucide-react';
+import {  Home, BookOpen, LayoutDashboard, Map, Users, HelpCircle } from 'lucide-react';
 
 type ViewType = 'campus' | 'courses' | 'control' | 'spaces' | 'profile' | 'help';
 
@@ -14,6 +14,7 @@ const menuItems: { icon: React.ReactNode; label: string; view: ViewType }[] = [
   { icon: <LayoutDashboard className="w-5 h-5" />, label: 'Control escolar', view: 'control' },
   { icon: <Map className="w-5 h-5" />, label: 'Espacios físicos', view: 'spaces' },
   { icon: <Users className="w-5 h-5" />, label: 'Perfil', view: 'profile' },
+  // { icon: <BriefcaseBusiness className="w-5 h-5" />, label: 'Red de Talento', view: 'help' },
   { icon: <HelpCircle className="w-5 h-5" />, label: 'Ayuda', view: 'help' }
 ];
 

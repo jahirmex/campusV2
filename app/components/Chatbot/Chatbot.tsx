@@ -1,18 +1,48 @@
+
 import { useState, useEffect, useRef } from 'react';
 import { MessageSquare, X, ArrowLeftCircle, Loader } from 'lucide-react';
 import { createDirectus, rest, readItems, staticToken } from '@directus/sdk';
 
+// Tipos para los mensajes y estructura
+type BotMessage = {
+  from: 'bot';
+  text: string;
+  type?: 'buttons';
+  category?: string;
+  buttons?: string[];
+};
+type UserMessage = {
+  from: 'user';
+  text: string;
+};
+type Message = BotMessage | UserMessage;
+
+type ChatbotContent = {
+  [title: string]: {
+    text: string;
+    buttons?: string[];
+  };
+};
+
+interface DirectusMessage {
+  id: string;
+  Titulo: string;
+  Texto_Mensaje: string;
+  Mensajes?: string[];
+  parent_message_id?: string | null;
+}
+
 function ChatBot() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [messages, setMessages] = useState([]);
-  const [typing, setTyping] = useState(false);
-  const [contentStructure, setContentStructure] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [mainMenuKey, setMainMenuKey] = useState(null);
+  const [isOpen, setIsOpen] = useState<boolean>(false);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [typing, setTyping] = useState<boolean>(false);
+  const [contentStructure, setContentStructure] = useState<ChatbotContent>({});
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [mainMenuKey, setMainMenuKey] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [txtVolver, setVolver] = useState(["Principal"]);
+  const [txtVolver, setVolver] = useState<string[]>(["Principal"]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -28,44 +58,48 @@ function ChatBot() {
         const API_URL = process.env.NEXT_PUBLIC_ADMINPLAI_URL;
         const API_TOKEN = process.env.NEXT_PUBLIC_ADMINPLAI_TOKEN;
 
-        const directus = createDirectus(API_URL).with(rest())
-  .with(staticToken(API_TOKEN));
-        const response = await directus.request(readItems('Mensajes_Chatbot'));
-        const data = response.data || response;
+        if (!API_URL || !API_TOKEN) {
+          setError('Faltan variables de entorno para el chatbot.');
+          setLoading(false);
+          return;
+        }
 
-        const messageMap = {};
-        data.forEach(item => {
+        const directus = createDirectus(API_URL).with(rest()).with(staticToken(API_TOKEN));
+        const response = await directus.request(readItems('Mensajes_Chatbot'));
+        // response puede ser un array o un objeto con data
+        const data: DirectusMessage[] = Array.isArray(response) ? response : (response as any).data;
+
+        const messageMap: Record<string, DirectusMessage & { children: string[] }> = {};
+        data.forEach((item: DirectusMessage) => {
           messageMap[item.id] = {
-            id: item.id,
-            title: item.Titulo,
-            text: item.Texto_Mensaje,
+            ...item,
             children: item.Mensajes || []
           };
         });
 
-        
-        const processedStructure = {};
-        Object.values(messageMap).forEach(item => {
-          const buttons = item.children.map(childId => messageMap[childId]?.title).filter(Boolean);
-          processedStructure[item.title] = {
-            text: item.text,
+        const processedStructure: ChatbotContent = {};
+        Object.values(messageMap).forEach((item) => {
+          const buttons = item.children.map((childId: string) => messageMap[childId]?.Titulo).filter(Boolean) as string[];
+          processedStructure[item.Titulo] = {
+            text: item.Texto_Mensaje,
             buttons: buttons.length > 0 ? buttons : undefined
           };
         });
 
-        const rootItem = data.find(item => item.parent_message_id === null);
+        const rootItem = data.find((item) => item.parent_message_id === null);
         const rootTitle = rootItem?.Titulo || "Principal";
 
         setContentStructure(processedStructure);
         setMainMenuKey(rootTitle);
 
-        const initialMessages = [
+        const initialMessages: Message[] = [
           { from: 'bot', text: '¡Hola! Soy el asistente virtual de PLAi. ¿En qué puedo ayudarte hoy?' }
         ];
 
-        if(processedStructure[rootTitle]?.buttons) {
+        if (processedStructure[rootTitle]?.buttons) {
           initialMessages.push({
             from: 'bot',
+            text: '',
             type: 'buttons',
             category: rootTitle,
             buttons: processedStructure[rootTitle].buttons
@@ -84,8 +118,8 @@ function ChatBot() {
     fetchChatbotData();
   }, []);
 
-  const handleButtonClick = (buttonText) => {
-    setMessages(prev => [...prev, { from: 'user', text: buttonText }]);
+  const handleButtonClick = (buttonText: string) => {
+    setMessages((prev) => [...prev, { from: 'user', text: buttonText }]);
     setTyping(true);
 
     setTimeout(() => {
@@ -96,20 +130,21 @@ function ChatBot() {
         return;
       }
 
-      const newMessages = [];
-      setVolver(prev => [...prev, buttonText]);
+      const newMessages: Message[] = [];
+      setVolver((prev) => [...prev, buttonText]);
       newMessages.push({ from: 'bot', text: content.text });
 
       if (content.buttons && content.buttons.length > 0) {
         newMessages.push({
           from: 'bot',
+          text: '',
           type: 'buttons',
           category: buttonText,
           buttons: content.buttons
         });
       }
 
-      setMessages(prev => [...prev, ...newMessages]);
+      setMessages((prev) => [...prev, ...newMessages]);
       setTyping(false);
     }, 800);
   };
@@ -121,9 +156,10 @@ function ChatBot() {
       { from: 'bot', text: '¿En qué más puedo ayudarte?' },
       {
         from: 'bot',
+        text: '',
         type: 'buttons',
         category: mainMenuKey,
-        buttons: contentStructure[mainMenuKey].buttons
+        buttons: contentStructure[mainMenuKey].buttons || []
       }
     ]);
     setVolver(["Principal"]);
@@ -136,15 +172,16 @@ function ChatBot() {
         { from: 'bot', text: '¡Hola! Soy el asistente virtual de PLAi. ¿En qué puedo ayudarte hoy?' },
         {
           from: 'bot',
+          text: '',
           type: 'buttons',
           category: mainMenuKey,
-          buttons: contentStructure[mainMenuKey].buttons
+          buttons: contentStructure[mainMenuKey].buttons || []
         }
       ]);
     }
   };
 
-  const renderButtons = (buttons, category) => (
+  const renderButtons = (buttons: string[], category: string) => (
     <div className="flex flex-wrap gap-2 mt-2">
       {buttons.map((btnText, index) => (
         typeof btnText === 'string' && (
@@ -212,21 +249,27 @@ function ChatBot() {
             </div>
           ) : null}
 
-          {!loading && messages.map((msg, i) => (
-            <div key={i} className={`mb-3 flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}>
-              {msg.type === 'buttons' ? (
-                <div className="w-full">
-                  {renderButtons(msg.buttons, msg.category)}
+          {!loading && messages.map((msg, i) => {
+            if (msg.from === 'bot' && msg.type === 'buttons') {
+              return (
+                <div key={i} className="mb-3 flex justify-start">
+                  <div className="w-full">
+                    {renderButtons(msg.buttons || [], msg.category || '')}
+                  </div>
                 </div>
-              ) : (
-                <div className={`px-3 py-2 rounded max-w-[80%] text-sm ${msg.from === 'user' ? 'bg-blue-500 text-white rounded-br-none' : 'bg-gray-200 text-gray-800 rounded-bl-none'}`}>
-                  {msg.text.split('\n').map((paragraph, i) => (
-                    <p key={i} className={i > 0 ? 'mt-2' : ''}>{paragraph}</p>
-                  ))}
+              );
+            } else {
+              return (
+                <div key={i} className={`mb-3 flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  <div className={`px-3 py-2 rounded max-w-[80%] text-sm ${msg.from === 'user' ? 'bg-blue-500 text-white rounded-br-none' : 'bg-gray-200 text-gray-800 rounded-bl-none'}`}>
+                    {msg.text.split('\n').map((paragraph, j) => (
+                      <p key={j} className={j > 0 ? 'mt-2' : ''}>{paragraph}</p>
+                    ))}
+                  </div>
                 </div>
-              )}
-            </div>
-          ))}
+              );
+            }
+          })}
 
           {typing && (
             <div className="flex justify-start mb-3">
