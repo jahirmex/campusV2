@@ -1,5 +1,6 @@
 
 import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { MessageSquare, X, ArrowLeftCircle, Loader } from 'lucide-react';
 import { createDirectus, rest, readItems, staticToken } from '@directus/sdk';
 
@@ -42,7 +43,7 @@ function ChatBot() {
   const [mainMenuKey, setMainMenuKey] = useState<string | null>(null);
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const [txtVolver, setVolver] = useState<string[]>(["Principal"]);
+  // txtVolver y setVolver eliminados porque no se usan
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -67,7 +68,14 @@ function ChatBot() {
         const directus = createDirectus(API_URL).with(rest()).with(staticToken(API_TOKEN));
         const response = await directus.request(readItems('Mensajes_Chatbot'));
         // response puede ser un array o un objeto con data
-        const data: DirectusMessage[] = Array.isArray(response) ? response : (response as any).data;
+        let data: DirectusMessage[];
+        if (Array.isArray(response)) {
+          data = response as DirectusMessage[];
+        } else if (typeof response === 'object' && response !== null && 'data' in response) {
+          data = (response as { data: unknown }).data as DirectusMessage[];
+        } else {
+          data = [];
+        }
 
         const messageMap: Record<string, DirectusMessage & { children: string[] }> = {};
         data.forEach((item: DirectusMessage) => {
@@ -131,7 +139,7 @@ function ChatBot() {
       }
 
       const newMessages: Message[] = [];
-      setVolver((prev) => [...prev, buttonText]);
+      // Eliminado setVolver
       newMessages.push({ from: 'bot', text: content.text });
 
       if (content.buttons && content.buttons.length > 0) {
@@ -162,7 +170,7 @@ function ChatBot() {
         buttons: contentStructure[mainMenuKey].buttons || []
       }
     ]);
-    setVolver(["Principal"]);
+    // Eliminado setVolver
   };
 
   const toggleChat = () => {
@@ -213,7 +221,7 @@ function ChatBot() {
         <div className="bg-blue-600 text-white p-3 rounded-t-lg flex items-center justify-between">
           <div className="flex items-center">
             {/* <Bot className="mr-2" /> */}
-            <img src="/images/LogoPlaiMin.png" className="mr-2 w-7 h-7 object-contain" alt="Logo PLAi" />
+            <Image src="/images/LogoPlaiMin.png" className="mr-2 object-contain" width={28} height={28} alt="Logo PLAi" />
             <h2 className="font-bold">Asistente Virtual</h2>
           </div>
           <div className="flex space-x-2">

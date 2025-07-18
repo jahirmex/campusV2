@@ -189,7 +189,8 @@ const Pagination = ({ currentPage, totalPages, onPageChange, itemsPerPage, total
 const SpacesGrid = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(8);
-  const [filterType, setFilterType] = useState('todos');
+  // const [filterType, setFilterType] = useState('todos');
+  const [filterType ] = useState('todos');
   const [spaces, setSpaces] = useState<Space[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedSpace, setSelectedSpace] = useState<Space | null>(null);
@@ -242,7 +243,7 @@ const SpacesGrid = () => {
   }, []);
 
   // Filtros
-  const spaceTypes = ['todos', ...new Set(spaces.map(space => space.type).filter(Boolean))];
+  // const spaceTypes = ['todos', ...new Set(spaces.map(space => space.type).filter(Boolean))];
 
   const filteredSpaces = spaces.filter(space => {
     const typeMatch = filterType === 'todos' || space.type === filterType;
@@ -265,9 +266,9 @@ const SpacesGrid = () => {
     setCurrentPage(1);
   };
 
-  const handleFilterChange = () => {
-    setCurrentPage(1);
-  };
+  // const handleFilterChange = () => {
+  //   setCurrentPage(1);
+  // };
 
   return (
     <div className="min-h-screen bg-gray-50 p-6">
