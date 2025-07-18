@@ -12,7 +12,7 @@ interface CampusDashboardProps {
   setCurrentView: (view: ViewType) => void;
 }
 
-const CampusDashboard: React.FC<CampusDashboardProps> = ({ currentView, setCurrentView }) => {
+const CampusDashboard: React.FC<CampusDashboardProps> = ({ setCurrentView }) => {
   return (
     <div className="min-h-4/5  p-4">
       <div className="max-w-7xl mx-auto">
