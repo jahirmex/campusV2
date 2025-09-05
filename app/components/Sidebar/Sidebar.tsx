@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Logo from '../../../public/images/LogoPLAi.png';
 import LogoMin from '../../../public/images/LogoPlaiMin.png';
 import LoginButton from '../LoginButton'; // Ajusta la ruta según tu estructura
+import { BriefcaseBusiness } from 'lucide-react';
 import type { ViewType } from '../../types/ActiveSections';
 
 interface SidebarProps {
@@ -31,7 +32,7 @@ export function Sidebar({
     { id: 'control', label: 'Control escolar', icon: <LayoutDashboard size={20} /> },
     { id: 'spaces', label: 'Espacios físicos', icon: <Map size={20} /> },
     { id: 'profile', label: 'Perfil', icon: <Users size={20} /> },
-    // { id: 'talent', label: 'Red de Talento', icon: <BriefcaseBusiness size={20} /> },
+    { id: 'talent', label: 'Red de Talento', icon: <BriefcaseBusiness size={20} /> },
     { id: 'help', label: 'Ayuda', icon: <HelpCircle size={20} /> },
   ];
 

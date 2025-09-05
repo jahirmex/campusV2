@@ -11,6 +11,7 @@ import ControlView from '@/app/views/ControlView';
 import SpacesGrid from '../SpaceGrid/SpaceGrid';
 import type { ViewType } from '../../types/ActiveSections';
 import HelpView from '@/app/views/HelpView';
+import RedView from '@/app/views/RedView';
 
 // Componente de contenido principal
 function MainContent({ currentView, setCurrentView }: { currentView: ViewType; setCurrentView: (view: ViewType) => void }) {
@@ -28,6 +29,8 @@ function MainContent({ currentView, setCurrentView }: { currentView: ViewType; s
         return <ProfileView />;
       case 'help':
         return <HelpView />;
+      case 'talent':
+        return <RedView />;
       default:
         return (
           <div>
